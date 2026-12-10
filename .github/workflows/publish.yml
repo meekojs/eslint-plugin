@@ -3,7 +3,7 @@ name: Publicar en npm
 on:
   push:
     tags:
-      # Sólo etiquetas de versión del paquete (`v1.16.0`).
+      # Sólo etiquetas de versión del paquete (`v1.17.0`).
       - 'v[0-9]*'
   # Sin etiqueta es un ensayo: pasa las comprobaciones y ejecuta `npm publish --dry-run`.
   workflow_dispatch:

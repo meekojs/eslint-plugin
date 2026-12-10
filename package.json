@@ -1,6 +1,6 @@
 {
 	"name": "@meekojs/eslint-plugin",
-	"version": "1.16.0",
+	"version": "1.17.0",
 	"description": "ESLint parser and template rules for Meeko components.",
 	"keywords": [
 		"meeko",
@@ -56,7 +56,7 @@
 		"typescript": "npm:@typescript/typescript6@6.0.2"
 	},
 	"devDependencies": {
-		"@meekojs/meeko": "^1.16.0",
+		"@meekojs/meeko": "^1.17.0",
 		"@meekojs/prettier-plugin": "^1.15.0",
 		"@types/node": "^24.19.2",
 		"eslint": "10.15.0",
@@ -66,7 +66,7 @@
 		"tsdown": "0.23.7"
 	},
 	"peerDependencies": {
-		"@meekojs/meeko": ">=1.16 <2",
+		"@meekojs/meeko": ">=1.17 <2",
 		"eslint": "^10.0.0"
 	},
 	"packageManager": "pnpm@12.14.0",

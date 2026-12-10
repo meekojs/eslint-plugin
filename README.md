@@ -8,7 +8,7 @@
 pnpm add -D eslint jiti @meekojs/eslint-plugin
 ```
 
-`jiti` permite que ESLint cargue `eslint.config.ts`. El plugin requiere Node.js 24 o superior y `@meekojs/meeko` `>=1.16 <2`.
+`jiti` permite que ESLint cargue `eslint.config.ts`. El plugin requiere Node.js 24 o superior y `@meekojs/meeko` `>=1.17 <2`.
 
 ## Ejemplo mínimo
 

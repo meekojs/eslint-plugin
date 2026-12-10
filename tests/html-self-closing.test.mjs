@@ -22,7 +22,7 @@ const allNever = { html: { normal: 'never', void: 'never' }, component: 'never',
 
 test('the rule relies on the Meeko of its peer range, with no branch for a version that does not accept <div />', () => {
 	const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
-	assert.match(JSON.parse(read('../package.json')).peerDependencies['@meekojs/meeko'], /^>=1\.16 /)
+	assert.match(JSON.parse(read('../package.json')).peerDependencies['@meekojs/meeko'], /^>=1\.17 /)
 	assert.match(read('../src/rules/html-self-closing.ts'), /^import \{ isSelfClosableElement \} from '@meekojs\/meeko\/eslint'$/m)
 	assert.doesNotMatch(read('../docs/rules/html-self-closing.md'), /1\.7/)
 })

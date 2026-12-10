@@ -22,7 +22,7 @@ TypeScript con identificadores en inglés y JSDoc público en español. Prettier
 
 ## Dependencias
 
-Versiones fijas o rangos en `package.json` (sin catálogo). `@meekojs/meeko` es peer (`>=1.16 <2`) y devDependency para las pruebas. Al cambiar la API de parseo del núcleo, coordina la versión mínima del peer.
+Versiones fijas o rangos en `package.json` (sin catálogo). `@meekojs/meeko` es peer (`>=1.17 <2`) y devDependency para las pruebas. Al cambiar la API de parseo del núcleo, coordina la versión mínima del peer.
 
 ## Pruebas
 

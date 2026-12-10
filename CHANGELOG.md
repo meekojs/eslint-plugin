@@ -3,7 +3,11 @@
 ## Sin publicar
 
 - **El paquete vive en su propio repositorio** ([meekojs/eslint-plugin](https://github.com/meekojs/eslint-plugin)), fuera del monorepo de Meeko. El nombre, el espacio de nombres de las reglas (`meeko/...`) y la API no cambian.
-- Importa el análisis de `.meeko` de `@meekojs/meeko/eslint` (antes `@meekojs/meeko/parse`), por lo que exige `@meekojs/meeko` `>=1.16 <2`.
+- Importa el análisis de `.meeko` de `@meekojs/meeko/eslint` (antes `@meekojs/meeko/parse`), por lo que exige `@meekojs/meeko` `>=1.17 <2`.
+
+## 1.16.0 — 2026-12-10
+
+- Publicación coordinada con `@meekojs/meeko` 1.16.0, sin cambios funcionales en este paquete. Última versión publicada desde el monorepo de Meeko.
 
 ## 1.15.0 — 2026-12-04
 
