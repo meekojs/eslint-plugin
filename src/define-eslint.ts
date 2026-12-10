@@ -38,6 +38,7 @@ export type DefineEslintRules = Partial<
 			'meeko/prefer-ui-components': Linter.RuleEntry<[{ allow?: Array<'button' | 'dialog' | 'input' | 'select' | 'table' | 'textarea'> }]>
 			'meeko/rules-of-composables': Linter.RuleEntry<[]>
 			'meeko/ui-color-tokens': Linter.RuleEntry<[UiColorTokensOptions]>
+			'meeko/ui-spacing-var': Linter.RuleEntry<[]>
 		}
 >
 
@@ -78,7 +79,7 @@ const javascriptFiles = ['**/*.{js,mjs,cjs}']
 const typeScriptFiles = ['**/*.{ts,tsx,mts,cts}']
 const meekoFiles = ['**/*.meeko']
 /** Rules that read every enabled language, not only the components. */
-const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/rules-of-composables', 'meeko/ui-color-tokens'])
+const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/rules-of-composables', 'meeko/ui-color-tokens', 'meeko/ui-spacing-var'])
 const defaults = ['**/node_modules/**', '**/dist/**', '**/.meeko/**', '**/*.d.meeko.ts', '**/*.generated.ts']
 
 /**

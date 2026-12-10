@@ -11,6 +11,7 @@ const rules = {
 	'meeko/button-has-type': ['error'],
 	'meeko/rules-of-composables': 'error',
 	'meeko/no-autofocus': 0,
+	'meeko/ui-spacing-var': 'error',
 	'meeko/no-dynamic-class': ['warn', { functions: ['defineTheme', 'cva'], allowPatterns: ['^tone-'] }],
 	'meeko/attributes-order': ['warn', { order: ['ref', 'list', 'conditional', 'definition', 'attributes', 'model', 'bindings', 'spread', 'events', 'content'], alphabetical: true }],
 	'meeko/order-macros': ['error', { order: ['defineProps', 'defineEmits', 'defineModel', 'defineSnippets', 'useElementRef', 'defineExpose'] }],

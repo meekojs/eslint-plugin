@@ -17,6 +17,7 @@ import preferStaticBindings from './rules/prefer-static-bindings'
 import preferUiComponents from './rules/prefer-ui-components'
 import rulesOfComposables from './rules/rules-of-composables'
 import uiColorTokens from './rules/ui-color-tokens'
+import uiSpacingVar from './rules/ui-spacing-var'
 import scriptTypeImports from './script-type-imports'
 import { packageVersion } from './version'
 
@@ -41,6 +42,7 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
 		'prefer-ui-components': preferUiComponents,
 		'rules-of-composables': rulesOfComposables,
 		'ui-color-tokens': uiColorTokens,
+		'ui-spacing-var': uiSpacingVar,
 	} as unknown as ESLint.Plugin['rules'],
 	configs: {},
 }
