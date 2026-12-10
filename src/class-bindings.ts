@@ -1,3 +1,4 @@
+import type { TemplateAttribute } from '@meekojs/meeko/eslint'
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils'
 
 import { parseForESLint } from '@typescript-eslint/parser'
@@ -13,7 +14,7 @@ const classBinding = /^bind:(?:[\w-]*[cC]lass|ui)$/u
  * as it was written. Bindings that cannot be located in the file (an entity changes the length of the value) or do
  * not parse are skipped.
  */
-export function forEachClassBinding(context: TSESLint.RuleContext<string, readonly unknown[]>, callback: (expression: TSESTree.Node[], base: number) => void): void {
+export function forEachClassBinding(context: TSESLint.RuleContext<string, readonly unknown[]>, callback: (expression: TSESTree.Node[], base: number, attribute: TemplateAttribute) => void): void {
 	const body = template(context)
 	if (!body) return
 	const source = context.sourceCode.text
@@ -32,7 +33,7 @@ export function forEachClassBinding(context: TSESLint.RuleContext<string, readon
 			} catch {
 				continue
 			}
-			callback(expression, valueStart - 1)
+			callback(expression, valueStart - 1, attribute)
 		}
 	})
 }
