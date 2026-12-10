@@ -1,0 +1,12 @@
+.env
+*.generated.ts
+*.tsbuildinfo
+dist/
+node_modules/
+.pnpm-store/
+
+# Agent worktrees and local tooling state
+/.claude/worktrees/
+/.codex/worktrees/
+/.worktrees/
+.serena/

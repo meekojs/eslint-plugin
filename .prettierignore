@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.claude/
+.codex/
+.worktrees/
+.serena/
+.pnpm-store/
+pnpm-lock.yaml
+*.generated.ts
+tests/fixtures/

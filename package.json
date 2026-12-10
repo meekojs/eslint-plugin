@@ -1,0 +1,80 @@
+{
+	"name": "@meekojs/eslint",
+	"version": "1.16.0",
+	"description": "ESLint parser and template rules for Meeko components.",
+	"keywords": [
+		"meeko",
+		"typescript",
+		"eslint",
+		"eslint-plugin"
+	],
+	"homepage": "https://meekojs.com/docs/eslint",
+	"bugs": {
+		"url": "https://github.com/meekojs/eslint/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/meekojs/eslint.git"
+	},
+	"license": "MIT",
+	"sideEffects": true,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./parser": {
+			"types": "./dist/parser.d.ts",
+			"default": "./dist/parser.js"
+		}
+	},
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist/",
+		"README.md",
+		"LICENSE",
+		"CHANGELOG.md"
+	],
+	"scripts": {
+		"build": "pnpm run types:generate && tsdown -c tsdown.config.ts",
+		"check": "pnpm run types:generate && tsc6 -p tsconfig.json --noEmit",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"lint": "eslint .",
+		"prepack": "pnpm run build",
+		"test": "pnpm run build && node --test tests/*.test.mjs",
+		"types:generate": "node scripts/generate-rule-types.mjs"
+	},
+	"dependencies": {
+		"@eslint/js": "10.0.1",
+		"@typescript-eslint/eslint-plugin": "8.72.2",
+		"@typescript-eslint/parser": "8.72.2",
+		"@typescript-eslint/utils": "8.72.2",
+		"eslint-plugin-perfectionist": "5.13.0",
+		"eslint-plugin-unused-imports": "4.4.1",
+		"typescript": "npm:@typescript/typescript6@6.0.2"
+	},
+	"devDependencies": {
+		"@meekojs/meeko": "^1.16.0",
+		"@meekojs/prettier-plugin": "^1.15.0",
+		"@types/node": "^24.19.2",
+		"eslint": "10.15.0",
+		"globals": "17.14.0",
+		"jiti": "2.7.0",
+		"prettier": "^3.10.1",
+		"tsdown": "0.23.7"
+	},
+	"peerDependencies": {
+		"@meekojs/meeko": ">=1.16 <2",
+		"eslint": "^10.0.0"
+	},
+	"packageManager": "pnpm@12.14.0",
+	"engines": {
+		"node": ">=24"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}
