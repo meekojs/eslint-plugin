@@ -2,7 +2,7 @@
 
 ## Estructura
 
-Repositorio de un solo paquete, `@meekojs/eslint` (reglas y parser de ESLint para componentes `.meeko`). Sustituye a `@meekojs/eslint-plugin`, que vivía en el monorepo de Meeko. Sin workspace: un único `pnpm-lock.yaml`.
+Repositorio de un solo paquete, `@meekojs/eslint-plugin` (reglas y parser de ESLint para componentes `.meeko`), que antes vivía en el monorepo de Meeko. Sin workspace: un único `pnpm-lock.yaml`.
 
 - `src/`: parser, `defineEslint`, plugin y reglas (`src/rules/`). El análisis de `.meeko` viene de `@meekojs/meeko/eslint`.
 - `docs/rules/`: una página por regla. `tests/`: pruebas `node:test` (`*.test.mjs`) y `tests/fixtures/`.

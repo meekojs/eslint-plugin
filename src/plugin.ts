@@ -23,7 +23,7 @@ const componentTypeScript = {
 }
 
 const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
-	meta: { name: '@meekojs/eslint', version: '0.1.0' },
+	meta: { name: '@meekojs/eslint-plugin', version: '0.1.0' },
 	// utils 8 retains ESLint 9 context types while supporting ESLint 10 at runtime.
 	rules: {
 		'attributes-order': attributesOrder,

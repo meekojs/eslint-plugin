@@ -109,7 +109,7 @@ function analyze(token: string, checks: ReadonlySet<UiColorCheck>): Finding | un
 	return undefined
 }
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)<[UiColorTokensOptions], MessageId>({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)<[UiColorTokensOptions], MessageId>({
 	name: 'ui-color-tokens',
 	meta: {
 		type: 'suggestion',

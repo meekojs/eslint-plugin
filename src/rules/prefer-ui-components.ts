@@ -29,7 +29,7 @@ function staticType(node: TemplateNode): string | undefined {
 	return node.attrs?.find((attribute) => attribute.name === 'type')?.value?.toLowerCase()
 }
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'prefer-ui-components',
 	meta: {
 		type: 'suggestion',

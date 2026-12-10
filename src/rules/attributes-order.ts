@@ -99,7 +99,7 @@ function riskyAttributes(attrs: TemplateAttribute[], sorted: TemplateAttribute[]
 	return attrs.filter((attribute) => risky.has(attribute))
 }
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'attributes-order',
 	meta: {
 		type: 'layout',

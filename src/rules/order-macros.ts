@@ -17,7 +17,7 @@ function literal(node: TSESTree.Node): boolean {
 	return false
 }
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'order-macros',
 	meta: {
 		type: 'layout',

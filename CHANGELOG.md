@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **El paquete pasa a llamarse `@meekojs/eslint` y vive en su propio repositorio** ([meekojs/eslint](https://github.com/meekojs/eslint)). Sustituye a `@meekojs/eslint-plugin`, que deja de recibir versiones: cambia la dependencia y el import de `eslint.config.ts` (`import { defineEslint } from '@meekojs/eslint'`). El espacio de nombres de las reglas (`meeko/...`) y la API no cambian.
+- **El paquete vive en su propio repositorio** ([meekojs/eslint-plugin](https://github.com/meekojs/eslint-plugin)), fuera del monorepo de Meeko. El nombre, el espacio de nombres de las reglas (`meeko/...`) y la API no cambian.
 - Importa el análisis de `.meeko` de `@meekojs/meeko/eslint` (antes `@meekojs/meeko/parse`), por lo que exige `@meekojs/meeko` `>=1.16 <2`.
 
 ## 1.15.0 — 2026-12-04

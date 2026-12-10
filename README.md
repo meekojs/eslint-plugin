@@ -1,11 +1,11 @@
 # ESLint para Meeko
 
-`@meekojs/eslint` analiza componentes `.meeko` completos con ESLint 10 y Flat Config: scripts, `<script server>`, plantilla y expresiones. Incluye `defineEslint`, un helper tipado con las bases de JavaScript, TypeScript y Meeko, y reglas propias para los componentes.
+`@meekojs/eslint-plugin` analiza componentes `.meeko` completos con ESLint 10 y Flat Config: scripts, `<script server>`, plantilla y expresiones. Incluye `defineEslint`, un helper tipado con las bases de JavaScript, TypeScript y Meeko, y reglas propias para los componentes.
 
 ## Instalación
 
 ```sh
-pnpm add -D eslint jiti @meekojs/eslint
+pnpm add -D eslint jiti @meekojs/eslint-plugin
 ```
 
 `jiti` permite que ESLint cargue `eslint.config.ts`. El plugin requiere Node.js 24 o superior y `@meekojs/meeko` `>=1.16 <2`.
@@ -14,7 +14,7 @@ pnpm add -D eslint jiti @meekojs/eslint
 
 ```ts
 // eslint.config.ts
-import { defineEslint } from '@meekojs/eslint'
+import { defineEslint } from '@meekojs/eslint-plugin'
 
 export default defineEslint({
 	unusedImports: true,

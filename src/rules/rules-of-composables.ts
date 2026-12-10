@@ -29,7 +29,7 @@ function functionName(node: FunctionNode): string | undefined {
 	return undefined
 }
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'rules-of-composables',
 	meta: {
 		type: 'problem',

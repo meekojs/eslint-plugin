@@ -8,7 +8,7 @@ import { template } from '../template'
 const names = ['server', 'script', 'template', 'style'] as const
 export type SectionName = (typeof names)[number]
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'order-sections',
 	meta: {
 		type: 'layout',

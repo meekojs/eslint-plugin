@@ -1,5 +1,5 @@
 {
-	"name": "@meekojs/eslint",
+	"name": "@meekojs/eslint-plugin",
 	"version": "1.16.0",
 	"description": "ESLint parser and template rules for Meeko components.",
 	"keywords": [
@@ -10,11 +10,11 @@
 	],
 	"homepage": "https://meekojs.com/docs/eslint",
 	"bugs": {
-		"url": "https://github.com/meekojs/eslint/issues"
+		"url": "https://github.com/meekojs/eslint-plugin/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/meekojs/eslint.git"
+		"url": "git+https://github.com/meekojs/eslint-plugin.git"
 	},
 	"license": "MIT",
 	"sideEffects": true,

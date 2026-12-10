@@ -6,7 +6,7 @@ import { ESLintUtils } from '@typescript-eslint/utils'
 import { macroStatement } from '../macros'
 import { template } from '../template'
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'padding-line-between-macros',
 	meta: {
 		type: 'layout',

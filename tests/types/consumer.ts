@@ -1,7 +1,7 @@
-import type { DefineEslintOptions, DefineEslintRules } from '@meekojs/eslint'
+import type { DefineEslintOptions, DefineEslintRules } from '@meekojs/eslint-plugin'
 import type { Linter } from 'eslint'
 
-import { defineEslint } from '@meekojs/eslint'
+import { defineEslint } from '@meekojs/eslint-plugin'
 
 const rules = {
 	'no-debugger': 'error',

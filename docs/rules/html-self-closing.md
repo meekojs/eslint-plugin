@@ -7,7 +7,7 @@ Exige cerrar con `/>` los elementos y componentes sin contenido de la plantilla,
 ## Configuración
 
 ```ts
-import { defineEslint } from '@meekojs/eslint'
+import { defineEslint } from '@meekojs/eslint-plugin'
 
 export default defineEslint({
 	rules: {

@@ -50,7 +50,7 @@ Un `<input type="hidden">` no se avisa, porque no se ve. Un `<input bind:type="t
 **Usar UI no es obligatorio**, así que la regla no está en la configuración recomendada ni en `defineEslint`: actívala si tu proyecto usa `@meekojs/ui`.
 
 ```ts
-import { defineEslint } from '@meekojs/eslint'
+import { defineEslint } from '@meekojs/eslint-plugin'
 
 export default defineEslint({ rules: { 'meeko/prefer-ui-components': 'error' } })
 ```

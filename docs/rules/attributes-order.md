@@ -5,7 +5,7 @@ Ordena los atributos de elementos HTML y etiquetas de componente por grupos para
 ## Configuración
 
 ```ts
-import { defineEslint } from '@meekojs/eslint'
+import { defineEslint } from '@meekojs/eslint-plugin'
 
 export default defineEslint({
 	rules: {

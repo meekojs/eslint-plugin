@@ -53,7 +53,7 @@ La regla es **optativa**: no está en la configuración recomendada ni en lo que
 Actívala sólo sobre el código de recetas y componentes, no sobre las páginas de ejemplo ni las documentaciones que muestran clases de otros sistemas:
 
 ```ts
-import { defineEslint } from '@meekojs/eslint'
+import { defineEslint } from '@meekojs/eslint-plugin'
 
 export default defineEslint(
 	{},

@@ -2,7 +2,7 @@ import { ESLintUtils } from '@typescript-eslint/utils'
 
 import { template, visit } from '../template'
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'button-has-type',
 	meta: {
 		type: 'problem',

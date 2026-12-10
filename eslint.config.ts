@@ -22,7 +22,7 @@ export default defineEslint(
 	},
 	{
 		// Stale eslint-disable comments fail, so every exception stays justified.
-		name: 'meeko-eslint/defaults',
+		name: 'meeko-eslint-plugin/defaults',
 		linterOptions: { reportUnusedDisableDirectives: 'error' },
 		rules: {
 			'unused-imports/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_', ignoreRestSiblings: true }],
@@ -31,7 +31,7 @@ export default defineEslint(
 		},
 	},
 	{
-		name: 'meeko-eslint/source-imports',
+		name: 'meeko-eslint-plugin/source-imports',
 		files: ['src/**/*.ts'],
 		rules: {
 			'no-restricted-imports': [
@@ -49,19 +49,19 @@ export default defineEslint(
 	},
 	{
 		// The rules tests create synthetic component contexts inside node:test callbacks.
-		name: 'meeko-eslint/tests',
+		name: 'meeko-eslint-plugin/tests',
 		files: ['tests/**'],
 		rules: { 'meeko/rules-of-composables': 'off' },
 	},
 	{
 		// typescript-eslint only registers its plugin for these files, so its rules cannot go above.
-		name: 'meeko-eslint/typescript',
+		name: 'meeko-eslint-plugin/typescript',
 		files: ['**/*.{ts,tsx,mts,cts}'],
 		rules: { '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'always' }] },
 	},
 	{
 		// Only JavaScript files need runtime globals: typescript-eslint turns `no-undef` off for TypeScript.
-		name: 'meeko-eslint/node',
+		name: 'meeko-eslint-plugin/node',
 		files: ['**/*.{cjs,mjs}', 'scripts/**', 'tests/**'],
 		languageOptions: { globals: { ...globals.node } },
 	},

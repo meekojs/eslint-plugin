@@ -45,7 +45,7 @@ function category(node: TemplateNode): Category | undefined {
 /** Only line breaks and their indentation: whitespace with at least one line break. */
 const layoutWhitespace = /^[\t\f ]*(?:\r\n?|\n)[\t\n\f\r ]*$/
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint/tree/main/docs/rules/${name}.md`)({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
 	name: 'html-self-closing',
 	meta: {
 		type: 'layout',
