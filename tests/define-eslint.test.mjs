@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { defineEslint } from '../dist/index.js'
+import plugin, { defineEslint } from '../dist/index.js'
+import parser from '../dist/parser.js'
 import { typeScriptRuleSchemaHash } from '../dist/typescript-rules.generated.js'
 import { generatedTypes, schemaHash } from '../scripts/generate-rule-types.mjs'
 
@@ -17,6 +18,11 @@ test('defineEslint enables JS, syntax-only TS and Meeko defaults with separate s
 	assert.ok(messages('<template><button>Save</button></template>', 'App.meeko').some((message) => message.ruleId === 'meeko/button-has-type'))
 	assert.ok(messages('<script lang="ts">debugger;</script><template></template>', 'App.meeko').some((message) => message.ruleId === 'no-debugger'))
 	assert.deepEqual(messages('<script lang="ts">const title = "Hi";</script><template>{title}</template>', 'App.meeko'), [])
+})
+
+test('plugin and parser report the published package version, which ESLint uses to invalidate its cache', async () => {
+	const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+	assert.deepEqual([plugin.meta.version, parser.meta.version], [version, version])
 })
 
 test('prefer-ui-components is off for consumers until a project turns it on, because using UI is a choice', () => {

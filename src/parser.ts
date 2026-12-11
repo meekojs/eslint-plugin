@@ -6,6 +6,7 @@ import { locate, MeekoCompileError } from '@meekojs/meeko/eslint'
 import { parseForESLint as parseTypeScript } from '@typescript-eslint/parser'
 
 import { relocate, Source } from './source'
+import { packageVersion } from './version'
 
 interface Point {
 	line: number
@@ -25,7 +26,7 @@ export type MeekoParserServices = ReturnType<typeof parseTypeScript>['services']
 	readonly scriptRanges: ReadonlyArray<{ start: number; end: number }>
 }
 
-export const meta = { name: '@meekojs/eslint-plugin/parser', version: '0.1.0' }
+export const meta = { name: '@meekojs/eslint-plugin/parser', version: packageVersion }
 
 /** Parse component scopes with TypeScript-ESLint, then restore original source nodes and ranges. */
 export function parseForESLint(text: string, options: ParserOptions = {}): Omit<ReturnType<typeof parseTypeScript>, 'services'> & { services: MeekoParserServices } {

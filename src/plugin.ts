@@ -16,6 +16,7 @@ import preferUiComponents from './rules/prefer-ui-components'
 import rulesOfComposables from './rules/rules-of-composables'
 import uiColorTokens from './rules/ui-color-tokens'
 import scriptTypeImports from './script-type-imports'
+import { packageVersion } from './version'
 
 const componentTypeScript = {
 	...typescript,
@@ -23,7 +24,7 @@ const componentTypeScript = {
 }
 
 const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
-	meta: { name: '@meekojs/eslint-plugin', version: '0.1.0' },
+	meta: { name: '@meekojs/eslint-plugin', version: packageVersion },
 	// utils 8 retains ESLint 9 context types while supporting ESLint 10 at runtime.
 	rules: {
 		'attributes-order': attributesOrder,
