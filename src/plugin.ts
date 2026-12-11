@@ -3,6 +3,7 @@ import type { ESLint, Linter } from 'eslint'
 import typescript from '@typescript-eslint/eslint-plugin'
 import * as typescriptParser from '@typescript-eslint/parser'
 
+import { macroNames } from './macros'
 import parser from './parser'
 import attributesOrder from './rules/attributes-order'
 import buttonHasType from './rules/button-has-type'
@@ -53,12 +54,7 @@ plugin.configs.base = [
 			parserOptions: { project: false, projectService: false },
 			globals: Object.fromEntries(
 				[
-					'defineProps',
-					'defineEmits',
-					'defineExpose',
-					'defineModel',
-					'defineSnippets',
-					'useElementRef',
+					...macroNames,
 					'MeekoLink',
 					'MeekoOutlet',
 					'MeekoAwait',
