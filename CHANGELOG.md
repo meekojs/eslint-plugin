@@ -1,6 +1,10 @@
 # Cambios de ESLint para Meeko
 
-## Sin publicar
+## 1.17.1 — 2026-12-12
+
+- El plugin y el parser declaran en `meta.version` la versión publicada del paquete en lugar de `0.1.0` fija, de modo que ESLint distingue en su caché una versión de otra.
+
+## 1.17.0 — 2026-12-11
 
 - **El paquete vive en su propio repositorio** ([meekojs/eslint-plugin](https://github.com/meekojs/eslint-plugin)), fuera del monorepo de Meeko. El nombre, el espacio de nombres de las reglas (`meeko/...`) y la API no cambian.
 - Importa el análisis de `.meeko` de `@meekojs/meeko/eslint` (antes `@meekojs/meeko/parse`), por lo que exige `@meekojs/meeko` `>=1.17 <2`.
