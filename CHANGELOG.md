@@ -1,5 +1,9 @@
 # Cambios de ESLint para Meeko
 
+## 1.18.0 — 2026-12-12
+
+- Admite Meeko 2: `@meekojs/meeko` pasa a `>=1.17 <3`. Las reglas y sus opciones no cambian.
+
 ## 1.17.1 — 2026-12-12
 
 - El plugin y el parser declaran en `meta.version` la versión publicada del paquete en lugar de `0.1.0` fija, de modo que ESLint distingue en su caché una versión de otra.
