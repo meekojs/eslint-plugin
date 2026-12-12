@@ -55,7 +55,7 @@ const semanticColors = ['primary', 'secondary', 'neutral', 'success', 'info', 'w
 const radixHues = ['amber', 'blue', 'bronze', 'brown', 'crimson', 'cyan', 'gold', 'grass', 'gray', 'green', 'indigo', 'iris', 'jade', 'lime', 'mauve', 'mint', 'olive', 'orange', 'pink', 'plum', 'purple', 'red', 'ruby', 'sage', 'sand', 'sky', 'slate', 'teal', 'tomato', 'violet', 'yellow']
 const tailwindHues = ['amber', 'blue', 'cyan', 'emerald', 'fuchsia', 'gray', 'green', 'indigo', 'lime', 'mauve', 'mist', 'neutral', 'olive', 'orange', 'pink', 'purple', 'red', 'rose', 'sky', 'slate', 'stone', 'taupe', 'teal', 'violet', 'yellow', 'zinc']
 
-const paletteStep = new RegExp(`^(${[...semanticColors, ...radixHues].join('|')})-(1[0-2]|[1-9])$`, 'u')
+const paletteStep = new RegExp(`^(${[...semanticColors, ...radixHues].join('|')})-(a?)(1[0-2]|[1-9])$`, 'u')
 const tailwindStep = new RegExp(`^(${tailwindHues.join('|')})-(50|100|200|300|400|500|600|700|800|900|950)$`, 'u')
 const literalColor = /^(?:white|black)$/u
 const literalFunction = /^\[(?:color:)?(?:#[\da-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\()/iu
@@ -103,7 +103,12 @@ function analyze(token: string, checks: ReadonlySet<UiColorCheck>): Finding | un
 	}
 	if (checks.has('palette')) {
 		const step = paletteStep.exec(name)
-		if (step) return { ...base, messageId: 'palette', data: { token, color: step[1]!, replacement: `\`${prefix}-tone-${step[2]}\`` } }
+		if (step) {
+			// `tone-N` has no alpha steps: the solid step of the same number is the closest, and the opacity of the utility gives the transparency.
+			const solid = `\`${prefix}-tone-${step[3]}\``
+			const replacement = step[2] ? `${solid} (el paso sólido; para transparencia, \`${prefix}-tone-9/20\` con la opacidad que necesites)` : solid
+			return { ...base, messageId: 'palette', data: { token, color: step[1]!, replacement } }
+		}
 	}
 	if (checks.has('literal') && (literalColor.test(name) || literalFunction.test(name) || tailwindStep.test(name))) return { ...base, messageId: 'literal', data: { token } }
 	return undefined

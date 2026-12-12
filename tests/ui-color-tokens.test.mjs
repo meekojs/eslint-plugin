@@ -76,6 +76,15 @@ tester.run('ui-color-tokens', plugin.rules['ui-color-tokens'], {
 			],
 		},
 		{
+			code: "export const a = 'bg-indigo-a3 hover:text-teal-a12/50 bg-primary-a1'",
+			output: null,
+			errors: [
+				{ messageId: 'palette', data: { token: 'bg-indigo-a3', color: 'indigo', replacement: '`bg-tone-3` (el paso sólido; para transparencia, `bg-tone-9/20` con la opacidad que necesites)' } },
+				{ messageId: 'palette', data: { token: 'hover:text-teal-a12/50', color: 'teal', replacement: '`text-tone-12` (el paso sólido; para transparencia, `text-tone-9/20` con la opacidad que necesites)' } },
+				{ messageId: 'palette', data: { token: 'bg-primary-a1', color: 'primary', replacement: '`bg-tone-1` (el paso sólido; para transparencia, `bg-tone-9/20` con la opacidad que necesites)' } },
+			],
+		},
+		{
 			code: "export const a = 'bg-[#fff] text-[rgb(0_0_0)] border-[color:#0af] bg-[oklch(0.5_0.1_20)]/50 bg-white text-black/80 hover:bg-red-500 text-slate-950'",
 			output: null,
 			errors: Array.from({ length: 8 }, () => ({ messageId: 'literal' })),
