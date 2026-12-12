@@ -30,4 +30,4 @@ Añade una regresión por comportamiento. Ejecuta sólo las pruebas afectadas po
 
 ## Commits
 
-Conventional Commits en español e imperativo (`fix(rules): corrige el orden de atributos`). Un commit por tarea. Trabaja en local: no hagas `git push`, ni abras PR, ni dispares CI hasta que se pida.
+Conventional Commits en español e imperativo (`fix(rules): corrige el orden de atributos`). Un commit por tarea. Cada tarea termina en una PR lista para fusionar, sin conflictos con `main` y con los checks en verde: sube la rama y abre la PR sin pedir permiso. No fusiones ni crees etiquetas de publicación sin autorización de Diego.
