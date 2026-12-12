@@ -10,6 +10,7 @@ import buttonHasType from './rules/button-has-type'
 import htmlSelfClosing from './rules/html-self-closing'
 import noAutofocus from './rules/no-autofocus'
 import noDynamicClass from './rules/no-dynamic-class'
+import noSignalLiteral from './rules/no-signal-literal'
 import orderMacros from './rules/order-macros'
 import orderSections from './rules/order-sections'
 import paddingLineBetweenMacros from './rules/padding-line-between-macros'
@@ -35,6 +36,7 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
 		'html-self-closing': htmlSelfClosing,
 		'no-autofocus': noAutofocus,
 		'no-dynamic-class': noDynamicClass,
+		'no-signal-literal': noSignalLiteral,
 		'order-macros': orderMacros,
 		'order-sections': orderSections,
 		'padding-line-between-macros': paddingLineBetweenMacros,
@@ -77,7 +79,7 @@ plugin.configs.composables = [
 		name: 'meeko/composables',
 		files: ['**/*.{js,mjs,cjs,ts,tsx,mts,cts,meeko}'],
 		plugins: { meeko: plugin },
-		rules: { 'meeko/rules-of-composables': 'error' },
+		rules: { 'meeko/rules-of-composables': 'error', 'meeko/no-signal-literal': 'warn' },
 	},
 	{
 		name: 'meeko/composables-typescript',

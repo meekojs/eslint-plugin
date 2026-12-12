@@ -31,6 +31,7 @@ export type DefineEslintRules = Partial<
 			'meeko/html-self-closing': Linter.RuleEntry<[HtmlSelfClosingOptions]>
 			'meeko/no-autofocus': Linter.RuleEntry<[]>
 			'meeko/no-dynamic-class': Linter.RuleEntry<[NoDynamicClassOptions]>
+			'meeko/no-signal-literal': Linter.RuleEntry<[]>
 			'meeko/order-macros': Linter.RuleEntry<[{ order?: MacroName[] }]>
 			'meeko/order-sections': Linter.RuleEntry<[{ order?: SectionName[] }]>
 			'meeko/padding-line-between-macros': Linter.RuleEntry<[]>
@@ -79,7 +80,7 @@ const javascriptFiles = ['**/*.{js,mjs,cjs}']
 const typeScriptFiles = ['**/*.{ts,tsx,mts,cts}']
 const meekoFiles = ['**/*.meeko']
 /** Rules that read every enabled language, not only the components. */
-const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/rules-of-composables', 'meeko/ui-color-tokens', 'meeko/ui-spacing-var'])
+const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/no-signal-literal', 'meeko/rules-of-composables', 'meeko/ui-color-tokens', 'meeko/ui-spacing-var'])
 const defaults = ['**/node_modules/**', '**/dist/**', '**/.meeko/**', '**/*.d.meeko.ts', '**/*.generated.ts']
 
 /**
@@ -133,7 +134,7 @@ export function defineEslint<const Rules extends DefineEslintRules = DefineEslin
 		config.push(...recommended.map((entry) => ({ ...entry, files: typeScriptFiles })))
 	}
 	if (meeko) config.push(...plugin.configs.recommended.filter((entry) => !entry.name?.startsWith('meeko/composables') && entry.name !== 'meeko/classes'))
-	config.push({ name: 'meeko/composables', files, plugins: { meeko: plugin }, rules: { 'meeko/rules-of-composables': 'error' } })
+	config.push({ name: 'meeko/composables', files, plugins: { meeko: plugin }, rules: { 'meeko/rules-of-composables': 'error', 'meeko/no-signal-literal': 'warn' } })
 	config.push(...plugin.configs.classes.map((entry) => ({ ...entry, files })))
 	if (sorting !== false)
 		config.push({
