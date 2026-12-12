@@ -53,7 +53,7 @@ function dynamicTokens(quasis: readonly TSESTree.TemplateElement[], expressions:
 	return found
 }
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/meeko/tree/main/packages/eslint-plugin/docs/rules/${name}.md`)<[NoDynamicClassOptions], MessageId>({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)<[NoDynamicClassOptions], MessageId>({
 	name: 'no-dynamic-class',
 	meta: {
 		type: 'problem',

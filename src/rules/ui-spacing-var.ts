@@ -11,7 +11,7 @@ const spacingName = '--spacing'
 /** The token that stands for the unit of the grid of UI (`--spacing` of Tailwind: 0.25rem). */
 const unitToken = '--ui-space-1'
 
-export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/meeko/tree/main/packages/eslint-plugin/docs/rules/${name}.md`)<[], MessageId>({
+export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)<[], MessageId>({
 	name: 'ui-spacing-var',
 	meta: {
 		type: 'problem',
