@@ -3,6 +3,11 @@
 ## 1.18.0 — 2026-12-12
 
 - Admite Meeko 2: `@meekojs/meeko` pasa a `>=1.17 <3`. Las reglas y sus opciones no cambian.
+- **Regla nueva `meeko/no-dynamic-class`, en `recommended` y en `defineEslint` con nivel `warn`.** Avisa de las clases de Tailwind construidas por interpolación (`` `bg-${tone}-500` ``) en las recetas de `defineTheme` y en `bind:class`, `bind:ui` y `bind:*Class` de las plantillas `.meeko`: Tailwind no las ve y la clase llega al HTML sin estilo. Una interpolación que es una clase entera (`` `${a} ${b}` ``) es correcta. Admite `functions` y `allowPatterns`. Véase [su documentación](docs/rules/no-dynamic-class.md).
+- **Regla nueva `meeko/ui-spacing-var`, optativa.** Avisa de `var(--spacing)` en cadenas y atributos de `.ts`, `.js` y `.meeko`: el tema de `@meekojs/ui` declara `--spacing` sólo como referencia, así que una clase como `[--x:calc(var(--spacing)*12)]` compila y no pinta. Ofrece una suggestion que usa `var(--ui-space-1)`. Véase [su documentación](docs/rules/ui-spacing-var.md).
+- **Regla nueva `meeko/no-signal-literal`**, en `recommended` y en `defineEslint` con nivel `warn`. Avisa de un objeto literal con `value` anotado como `Signal<T>` o `ReadonlySignal<T>`, que el runtime no reconoce como señal. Véase [su documentación](docs/rules/no-signal-literal.md).
+- `meeko/ui-color-tokens` avisa también de los pasos alfa de la paleta (`bg-indigo-a3`, `text-teal-a12`) y propone el paso sólido de `tone-*`, que no tiene escala alfa.
+- CI: un job informativo prueba el plugin contra el núcleo de la rama principal de Meeko, empaquetado; no bloquea la integración.
 
 ## 1.17.1 — 2026-12-12
 
@@ -10,8 +15,6 @@
 
 ## 1.17.0 — 2026-12-11
 
-- **Regla nueva `meeko/no-dynamic-class`, en `recommended` y en `defineEslint` con nivel `warn`.** Avisa de las clases de Tailwind construidas por interpolación (`` `bg-${tone}-500` ``) en las recetas de `defineTheme` y en `bind:class`, `bind:ui` y `bind:*Class` de las plantillas `.meeko`: Tailwind no las ve y la clase llega al HTML sin estilo. Una interpolación que es una clase entera (`` `${a} ${b}` ``) es correcta. Admite `functions` y `allowPatterns`. Véase [su documentación](docs/rules/no-dynamic-class.md).
-- **Regla nueva `meeko/ui-spacing-var`, optativa.** Avisa de `var(--spacing)` en cadenas y atributos de `.ts`, `.js` y `.meeko`: el tema de `@meekojs/ui` declara `--spacing` sólo como referencia, así que una clase como `[--x:calc(var(--spacing)*12)]` compila y no pinta. Ofrece una suggestion que usa `var(--ui-space-1)`. Véase [su documentación](docs/rules/ui-spacing-var.md).
 - **El paquete vive en su propio repositorio** ([meekojs/eslint-plugin](https://github.com/meekojs/eslint-plugin)), fuera del monorepo de Meeko. El nombre, el espacio de nombres de las reglas (`meeko/...`) y la API no cambian.
 - Importa el análisis de `.meeko` de `@meekojs/meeko/eslint` (antes `@meekojs/meeko/parse`), por lo que exige `@meekojs/meeko` `>=1.17 <2`.
 
