@@ -32,3 +32,46 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: node --test tests/*.test.mjs
+
+  # Informativo: prueba el plugin contra el núcleo de la rama principal de Meeko, empaquetado como lo publicaría npm.
+  # Un fallo aquí avisa de que el núcleo de main cambió algo de `@meekojs/meeko/eslint` que el plugin aún no admite; no bloquea.
+  core-main:
+    name: Contra el núcleo de main (informativo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: meekojs/meeko
+          ref: main
+          path: meeko
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Empaquetar el núcleo
+        working-directory: meeko
+        run: |
+          pnpm install --frozen-lockfile --filter @meekojs/meeko...
+          pnpm --filter @meekojs/meeko... build
+          mkdir -p "$RUNNER_TEMP/core"
+          pnpm --filter @meekojs/meeko pack --pack-destination "$RUNNER_TEMP/core"
+      - name: Instalar el plugin con ese núcleo
+        working-directory: plugin
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm add --save-dev "@meekojs/meeko@file:$(ls "$RUNNER_TEMP"/core/meekojs-meeko-*.tgz)"
+      - name: Verificar
+        working-directory: plugin
+        run: |
+          pnpm run build
+          pnpm run check
+          node --test tests/*.test.mjs
