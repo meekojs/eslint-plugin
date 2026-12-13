@@ -9,6 +9,8 @@ import attributesOrder from './rules/attributes-order'
 import buttonHasType from './rules/button-has-type'
 import htmlSelfClosing from './rules/html-self-closing'
 import noAutofocus from './rules/no-autofocus'
+import noDynamicClass from './rules/no-dynamic-class'
+import noSignalLiteral from './rules/no-signal-literal'
 import orderMacros from './rules/order-macros'
 import orderSections from './rules/order-sections'
 import paddingLineBetweenMacros from './rules/padding-line-between-macros'
@@ -16,6 +18,7 @@ import preferStaticBindings from './rules/prefer-static-bindings'
 import preferUiComponents from './rules/prefer-ui-components'
 import rulesOfComposables from './rules/rules-of-composables'
 import uiColorTokens from './rules/ui-color-tokens'
+import uiSpacingVar from './rules/ui-spacing-var'
 import scriptTypeImports from './script-type-imports'
 import { packageVersion } from './version'
 
@@ -32,6 +35,8 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
 		'button-has-type': buttonHasType,
 		'html-self-closing': htmlSelfClosing,
 		'no-autofocus': noAutofocus,
+		'no-dynamic-class': noDynamicClass,
+		'no-signal-literal': noSignalLiteral,
 		'order-macros': orderMacros,
 		'order-sections': orderSections,
 		'padding-line-between-macros': paddingLineBetweenMacros,
@@ -39,6 +44,7 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
 		'prefer-ui-components': preferUiComponents,
 		'rules-of-composables': rulesOfComposables,
 		'ui-color-tokens': uiColorTokens,
+		'ui-spacing-var': uiSpacingVar,
 	} as unknown as ESLint.Plugin['rules'],
 	configs: {},
 }
@@ -73,7 +79,7 @@ plugin.configs.composables = [
 		name: 'meeko/composables',
 		files: ['**/*.{js,mjs,cjs,ts,tsx,mts,cts,meeko}'],
 		plugins: { meeko: plugin },
-		rules: { 'meeko/rules-of-composables': 'error' },
+		rules: { 'meeko/rules-of-composables': 'error', 'meeko/no-signal-literal': 'warn' },
 	},
 	{
 		name: 'meeko/composables-typescript',
@@ -82,9 +88,19 @@ plugin.configs.composables = [
 	},
 ]
 
+plugin.configs.classes = [
+	{
+		name: 'meeko/classes',
+		files: ['**/*.{js,mjs,cjs,ts,tsx,mts,cts,meeko}'],
+		plugins: { meeko: plugin },
+		rules: { 'meeko/no-dynamic-class': 'warn' },
+	},
+]
+
 plugin.configs.recommended = [
 	...plugin.configs.base,
 	...plugin.configs.composables,
+	...plugin.configs.classes,
 	{
 		name: 'meeko/recommended',
 		files: ['**/*.meeko'],

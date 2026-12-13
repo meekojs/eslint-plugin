@@ -1,9 +1,9 @@
 import type { TemplateAttribute } from '@meekojs/meeko/eslint'
 import type { TSESTree } from '@typescript-eslint/utils'
 
-import { parseForESLint } from '@typescript-eslint/parser'
 import { ESLintUtils } from '@typescript-eslint/utils'
 
+import { forEachClassBinding, walkNodes } from '../class-bindings'
 import { template, visit } from '../template'
 
 export type UiColorCheck = 'literal' | 'palette' | 'removed'
@@ -55,7 +55,7 @@ const semanticColors = ['primary', 'secondary', 'neutral', 'success', 'info', 'w
 const radixHues = ['amber', 'blue', 'bronze', 'brown', 'crimson', 'cyan', 'gold', 'grass', 'gray', 'green', 'indigo', 'iris', 'jade', 'lime', 'mauve', 'mint', 'olive', 'orange', 'pink', 'plum', 'purple', 'red', 'ruby', 'sage', 'sand', 'sky', 'slate', 'teal', 'tomato', 'violet', 'yellow']
 const tailwindHues = ['amber', 'blue', 'cyan', 'emerald', 'fuchsia', 'gray', 'green', 'indigo', 'lime', 'mauve', 'mist', 'neutral', 'olive', 'orange', 'pink', 'purple', 'red', 'rose', 'sky', 'slate', 'stone', 'taupe', 'teal', 'violet', 'yellow', 'zinc']
 
-const paletteStep = new RegExp(`^(${[...semanticColors, ...radixHues].join('|')})-(1[0-2]|[1-9])$`, 'u')
+const paletteStep = new RegExp(`^(${[...semanticColors, ...radixHues].join('|')})-(a?)(1[0-2]|[1-9])$`, 'u')
 const tailwindStep = new RegExp(`^(${tailwindHues.join('|')})-(50|100|200|300|400|500|600|700|800|900|950)$`, 'u')
 const literalColor = /^(?:white|black)$/u
 const literalFunction = /^\[(?:color:)?(?:#[\da-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\()/iu
@@ -103,7 +103,12 @@ function analyze(token: string, checks: ReadonlySet<UiColorCheck>): Finding | un
 	}
 	if (checks.has('palette')) {
 		const step = paletteStep.exec(name)
-		if (step) return { ...base, messageId: 'palette', data: { token, color: step[1]!, replacement: `\`${prefix}-tone-${step[2]}\`` } }
+		if (step) {
+			// `tone-N` has no alpha steps: the solid step of the same number is the closest, and the opacity of the utility gives the transparency.
+			const solid = `\`${prefix}-tone-${step[3]}\``
+			const replacement = step[2] ? `${solid} (el paso sólido; para transparencia, \`${prefix}-tone-9/20\` con la opacidad que necesites)` : solid
+			return { ...base, messageId: 'palette', data: { token, color: step[1]!, replacement } }
+		}
 	}
 	if (checks.has('literal') && (literalColor.test(name) || literalFunction.test(name) || tailwindStep.test(name))) return { ...base, messageId: 'literal', data: { token } }
 	return undefined
@@ -138,6 +143,7 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 		const expressions = allowPatterns.map((pattern) => new RegExp(pattern, 'u'))
 		const source = context.sourceCode.text
 		const seen = new Set<number>()
+		const attributeLocation = (attribute: TemplateAttribute) => ({ start: context.sourceCode.getLocFromIndex(attribute.start), end: context.sourceCode.getLocFromIndex(attribute.end) })
 		const isAllowed = (token: string, finding: Finding) => allow.includes(token) || allow.includes(finding.utility) || allow.includes(finding.core) || expressions.some((expression) => expression.test(token))
 
 		/** Check the class tokens of `text`; `raw` is how it was written and sits at `offset` in the file. */
@@ -184,47 +190,29 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 			check(node.value.cooked ?? node.value.raw, node.value.raw, node.range[0] + 1, node.loc, { start: index > 0, end: index < quasis.length - 1 })
 		}
 
-		/** Strings of a `bind:class` expression parsed on its own: `base` is where the expression starts in the file. */
-		function walk(node: unknown, base: number, fallback: TSESTree.SourceLocation | { start: TSESTree.Position; end: TSESTree.Position }) {
-			if (!node || typeof node !== 'object') return
-			if (Array.isArray(node)) {
-				for (const child of node) walk(child, base, fallback)
-				return
-			}
-			const value = node as { type?: string; range?: [number, number]; value?: unknown; quasis?: Array<{ range: [number, number]; value: { cooked?: string | null; raw: string } }> }
-			if (value.type === 'Literal' && typeof value.value === 'string' && value.range) {
-				const [start, end] = value.range
-				check(value.value, source.slice(base + start + 1, base + end - 1), base + start + 1, fallback, { start: false, end: false })
-			} else if (value.type === 'TemplateLiteral' && value.quasis) {
-				const quasis = value.quasis
-				quasis.forEach((quasi, index) => check(quasi.value.cooked ?? quasi.value.raw, quasi.value.raw, base + quasi.range[0] + 1, fallback, { start: index > 0, end: index < quasis.length - 1 }))
-			}
-			for (const [key, child] of Object.entries(node)) if (key !== 'parent' && key !== 'loc') walk(child, base, fallback)
+		/** Check the strings of a class expression: `base` is where it starts in the file. */
+		function checkExpression(expression: TSESTree.Node[], base: number, fallback: TSESTree.SourceLocation | { start: TSESTree.Position; end: TSESTree.Position }) {
+			walkNodes(expression, (node) => {
+				if (node.type === 'Literal' && typeof node.value === 'string') {
+					const [start, end] = node.range
+					check(node.value, source.slice(base + start + 1, base + end - 1), base + start + 1, fallback, { start: false, end: false })
+				} else if (node.type === 'TemplateLiteral') {
+					const quasis = node.quasis
+					quasis.forEach((quasi, index) => check(quasi.value.cooked ?? quasi.value.raw, quasi.value.raw, base + quasi.range[0] + 1, fallback, { start: index > 0, end: index < quasis.length - 1 }))
+				}
+			})
 		}
 
-		function checkAttribute(attribute: TemplateAttribute) {
-			// `class`, `inputClass`… and `ui`, the classes of the slots of a component (`bind:ui="{ base: '…' }"`).
-			if (!/^(?:bind:)?(?:[\w-]*[cC]lass|ui)$/u.test(attribute.name) || !attribute.value) return
+		/** The static `class`, `inputClass`… and `ui` attributes: their value is the list of classes. */
+		function checkStaticAttribute(attribute: TemplateAttribute) {
+			if (!/^(?:[\w-]*[cC]lass|ui)$/u.test(attribute.name) || !attribute.value) return
 			const attributeText = source.slice(attribute.start, attribute.end)
 			const equals = attributeText.indexOf('=')
 			if (equals < 0) return
-			const quoted = /^["']/u.test(attributeText.slice(equals + 1))
-			const valueStart = attribute.start + equals + 1 + (quoted ? 1 : 0)
-			const fallback = { start: context.sourceCode.getLocFromIndex(attribute.start), end: context.sourceCode.getLocFromIndex(attribute.end) }
+			const valueStart = attribute.start + equals + 1 + (/^["']/u.test(attributeText.slice(equals + 1)) ? 1 : 0)
 			// An entity or a line ending changes the length of the value: then it cannot be located, and the report goes on the attribute.
 			const located = source.slice(valueStart, valueStart + attribute.value.length) === attribute.value
-			if (!attribute.name.startsWith('bind:')) {
-				check(attribute.value, located ? attribute.value : '', located ? valueStart : 0, fallback, { start: false, end: false })
-				return
-			}
-			if (!located) return
-			let parsed: ReturnType<typeof parseForESLint>
-			try {
-				parsed = parseForESLint(`(${attribute.value})`, { range: true })
-			} catch {
-				return
-			}
-			walk(parsed.ast.body, valueStart - 1, fallback)
+			check(attribute.value, located ? attribute.value : '', located ? valueStart : 0, attributeLocation(attribute), { start: false, end: false })
 		}
 
 		return {
@@ -232,10 +220,8 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 			TemplateElement: checkString,
 			'Program:exit'() {
 				const body = template(context)
-				if (!body) return
-				visit(body, (node) => {
-					for (const attribute of node.attrs ?? []) checkAttribute(attribute)
-				})
+				if (body) visit(body, (node) => node.attrs?.forEach(checkStaticAttribute))
+				forEachClassBinding(context, (expression, base, attribute) => checkExpression(expression, base, attributeLocation(attribute)))
 			},
 		}
 	},

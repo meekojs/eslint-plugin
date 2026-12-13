@@ -11,6 +11,9 @@ const rules = {
 	'meeko/button-has-type': ['error'],
 	'meeko/rules-of-composables': 'error',
 	'meeko/no-autofocus': 0,
+	'meeko/ui-spacing-var': 'error',
+	'meeko/no-signal-literal': 'off',
+	'meeko/no-dynamic-class': ['warn', { functions: ['defineTheme', 'cva'], allowPatterns: ['^tone-'] }],
 	'meeko/attributes-order': ['warn', { order: ['ref', 'list', 'conditional', 'definition', 'attributes', 'model', 'bindings', 'spread', 'events', 'content'], alphabetical: true }],
 	'meeko/order-macros': ['error', { order: ['defineProps', 'defineEmits', 'defineModel', 'defineSnippets', 'useElementRef', 'defineExpose'] }],
 	'meeko/padding-line-between-macros': 'error',
@@ -39,6 +42,8 @@ defineEslint({ rules: { 'no-debbuger': 'error' } })
 defineEslint({ rules: { 'meeko/button-has-type': ['error', { allow: true }] } })
 // @ts-expect-error Composable rule does not accept options.
 defineEslint({ rules: { 'meeko/rules-of-composables': ['error', { names: ['useId'] }] } })
+// @ts-expect-error Dynamic class options are checked.
+defineEslint({ rules: { 'meeko/no-dynamic-class': ['warn', { functions: 'defineTheme' }] } })
 // @ts-expect-error Meeko rule severity is checked.
 defineEslint({ rules: { 'meeko/no-autofocus': 'fatal' } })
 // @ts-expect-error Macro names are checked.

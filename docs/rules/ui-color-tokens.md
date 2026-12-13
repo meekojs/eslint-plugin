@@ -24,7 +24,7 @@ La regla lee, en archivos `.ts`, `.js` y `.meeko`, los literales de texto, las p
 
 Funciona con cualquier utilidad de color (`bg-`, `text-`, `border-`, `outline-`, `ring-`, `divide-`, `fill-`, `stroke-`…): `divide-border` es `divide-ui-border`.
 
-**`palette`** avisa de un paso de la paleta usado para pintar directamente (`bg-primary-9`, `text-danger-11`, `border-success-7`, `bg-red-5`), para los colores semánticos y los tonos de Radix. Añade `tone-<color>` al elemento y pinta con `bg-tone-9`, `text-tone-11`…, o usa los colores `ui-accent-*` del contexto. No tiene corrección: hace falta decidir si el color es el acento de la superficie o un tono con significado propio.
+**`palette`** avisa de un paso de la paleta usado para pintar directamente (`bg-primary-9`, `text-danger-11`, `border-success-7`, `bg-red-5`), para los colores semánticos y los tonos de Radix. Incluye los pasos alfa (`bg-indigo-a3`, `text-teal-a12`): `tone-*` no tiene escala alfa, así que el aviso propone el paso sólido del mismo número y, si hace falta transparencia, un paso con opacidad (`bg-tone-9/20`). Añade `tone-<color>` al elemento y pinta con `bg-tone-9`, `text-tone-11`…, o usa los colores `ui-accent-*` del contexto. No tiene corrección: hace falta decidir si el color es el acento de la superficie o un tono con significado propio.
 
 **`literal`** avisa de colores escritos en la clase: valores arbitrarios (`bg-[#fff]`, `text-[rgb(…)]`, `border-[color:oklch(…)]`), `white`/`black` (`bg-white`, `text-black/80`) y la paleta por defecto de Tailwind (`bg-red-500`, `text-slate-950`).
 

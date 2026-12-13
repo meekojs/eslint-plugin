@@ -9,6 +9,7 @@ import unusedImports from 'eslint-plugin-unused-imports'
 import type { PerfectionistRules, UnusedImportsRules } from './optional-rules'
 import type { AttributeGroup } from './rules/attributes-order'
 import type { HtmlSelfClosingOptions } from './rules/html-self-closing'
+import type { NoDynamicClassOptions } from './rules/no-dynamic-class'
 import type { MacroName } from './rules/order-macros'
 import type { SectionName } from './rules/order-sections'
 import type { UiColorTokensOptions } from './rules/ui-color-tokens'
@@ -29,6 +30,8 @@ export type DefineEslintRules = Partial<
 			'meeko/button-has-type': Linter.RuleEntry<[]>
 			'meeko/html-self-closing': Linter.RuleEntry<[HtmlSelfClosingOptions]>
 			'meeko/no-autofocus': Linter.RuleEntry<[]>
+			'meeko/no-dynamic-class': Linter.RuleEntry<[NoDynamicClassOptions]>
+			'meeko/no-signal-literal': Linter.RuleEntry<[]>
 			'meeko/order-macros': Linter.RuleEntry<[{ order?: MacroName[] }]>
 			'meeko/order-sections': Linter.RuleEntry<[{ order?: SectionName[] }]>
 			'meeko/padding-line-between-macros': Linter.RuleEntry<[]>
@@ -36,6 +39,7 @@ export type DefineEslintRules = Partial<
 			'meeko/prefer-ui-components': Linter.RuleEntry<[{ allow?: Array<'button' | 'dialog' | 'input' | 'select' | 'table' | 'textarea'> }]>
 			'meeko/rules-of-composables': Linter.RuleEntry<[]>
 			'meeko/ui-color-tokens': Linter.RuleEntry<[UiColorTokensOptions]>
+			'meeko/ui-spacing-var': Linter.RuleEntry<[]>
 		}
 >
 
@@ -75,6 +79,8 @@ export interface DefineEslintOptions {
 const javascriptFiles = ['**/*.{js,mjs,cjs}']
 const typeScriptFiles = ['**/*.{ts,tsx,mts,cts}']
 const meekoFiles = ['**/*.meeko']
+/** Rules that read every enabled language, not only the components. */
+const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/no-signal-literal', 'meeko/rules-of-composables', 'meeko/ui-color-tokens', 'meeko/ui-spacing-var'])
 const defaults = ['**/node_modules/**', '**/dist/**', '**/.meeko/**', '**/*.d.meeko.ts', '**/*.generated.ts']
 
 /**
@@ -127,8 +133,9 @@ export function defineEslint<const Rules extends DefineEslintRules = DefineEslin
 		const recommended = typescript.configs['flat/recommended'] as unknown as Linter.Config[]
 		config.push(...recommended.map((entry) => ({ ...entry, files: typeScriptFiles })))
 	}
-	if (meeko) config.push(...plugin.configs.recommended.filter((entry) => !entry.name?.startsWith('meeko/composables')))
-	config.push({ name: 'meeko/composables', files, plugins: { meeko: plugin }, rules: { 'meeko/rules-of-composables': 'error' } })
+	if (meeko) config.push(...plugin.configs.recommended.filter((entry) => !entry.name?.startsWith('meeko/composables') && entry.name !== 'meeko/classes'))
+	config.push({ name: 'meeko/composables', files, plugins: { meeko: plugin }, rules: { 'meeko/rules-of-composables': 'error', 'meeko/no-signal-literal': 'warn' } })
+	config.push(...plugin.configs.classes.map((entry) => ({ ...entry, files })))
 	if (sorting !== false)
 		config.push({
 			name: 'meeko/perfectionist',
@@ -160,7 +167,7 @@ export function defineEslint<const Rules extends DefineEslintRules = DefineEslin
 		if (options.unusedImports && (name === 'no-unused-vars' || name === '@typescript-eslint/no-unused-vars') && level !== 'off' && level !== 0) {
 			throw new TypeError(`defineEslint: ${name} conflicts with unusedImports; configure unused-imports/no-unused-vars instead`)
 		}
-		if (name === 'meeko/rules-of-composables' || name === 'meeko/ui-color-tokens') sharedRules[name] = value
+		if (sharedRuleNames.has(name)) sharedRules[name] = value
 		else if (name.startsWith('meeko/')) {
 			if (!meeko) throw new TypeError(`defineEslint: ${name} requires meeko`)
 			if (!Object.hasOwn(plugin.rules ?? {}, name.slice('meeko/'.length))) throw new TypeError(`defineEslint: unknown rule ${name}`)
