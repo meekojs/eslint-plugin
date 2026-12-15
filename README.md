@@ -38,6 +38,17 @@ pnpm exec eslint . --fix
 
 `--fix` con `true` puede cambiar el comportamiento del código que depende del orden de las claves: revisa el diff.
 
+## Desactivar una regla en la plantilla
+
+Los comentarios HTML admiten las directivas de ESLint:
+
+```html
+<!-- eslint-disable-next-line meeko/no-autofocus -- el panel sólo se monta al abrirse -->
+<input autofocus />
+```
+
+`eslint-disable-next-line` cubre una sola línea, como en JavaScript. Si la etiqueta ocupa varias, rodéala con `<!-- eslint-disable regla -->` y `<!-- eslint-enable regla -->`.
+
 ## Documentación
 
 `defineEslint()` activa `meeko/rules-of-composables` como error en JavaScript, TypeScript y `.meeko`: los `useX()` propios o del framework se llaman en el setup o en el cuerpo principal de otro composable. Para crear IDs dentro de handlers o funciones ordinarias, usa `createId()`.

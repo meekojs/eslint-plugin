@@ -1,5 +1,10 @@
 # Cambios de ESLint para Meeko
 
+## Sin publicar
+
+- **Los comentarios de la plantilla admiten `eslint-disable`, `eslint-enable`, `eslint-disable-next-line` y `eslint-disable-line`**, con su lista de reglas y una descripción tras `--`: `<!-- eslint-disable-next-line meeko/no-autofocus -- sólo se monta al abrirse -->`. Cuentan para `--report-unused-disable-directives`, también con `--fix` ([meeko#450](https://github.com/meekojs/meeko/issues/450)).
+- **Corregido: `meeko/rules-of-composables` avisaba de `gl.useProgram()` de WebGL.** Un método `useX` sólo cuenta como composable si su objeto es un módulo importado entero o un nombre global ([meeko#328](https://github.com/meekojs/meeko/issues/328)).
+
 ## 1.18.0 — 2026-12-12
 
 - Admite Meeko 2: `@meekojs/meeko` pasa a `>=1.17 <3`. Las reglas y sus opciones no cambian.

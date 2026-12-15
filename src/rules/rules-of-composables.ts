@@ -54,12 +54,23 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 			const script = services.scriptRanges?.find((range) => node.range[0] >= range.start && node.range[1] <= range.end)
 			return { fn, owner: fn ?? script?.start, script: Boolean(script) }
 		}
+		/**
+		 * Si `hooks.useX()` puede llamar a un composable: `hooks` es un módulo importado entero o un nombre
+		 * global. Un parámetro, una variable o una propiedad puede ser de una API ajena, como el contexto
+		 * WebGL de `gl.useProgram()`.
+		 */
+		const holdsComposables = (node: TSESTree.Node): boolean => {
+			if (node.type !== 'Identifier') return false
+			let scope: ReturnType<typeof source.getScope> | null = source.getScope(node)
+			while (scope && !scope.set.get(node.name)?.defs.length) scope = scope.upper
+			return scope?.set.get(node.name)?.defs.some(({ node: definition }) => definition.type === 'ImportNamespaceSpecifier' || definition.type === 'ImportDefaultSpecifier') ?? true
+		}
 		const calleeName = (node: TSESTree.Node, seen = new Set<string>()): string | undefined => {
 			if (node.type === 'ChainExpression' || node.type === 'TSNonNullExpression' || node.type === 'TSAsExpression' || node.type === 'TSSatisfiesExpression' || node.type === 'TSInstantiationExpression') return calleeName(node.expression, seen)
 			if (node.type === 'MemberExpression') {
 				if (node.computed && node.property.type !== 'Literal') return undefined
 				const name = propertyName(node.property)
-				return name && isComposable(name) ? name : undefined
+				return name && isComposable(name) && holdsComposables(node.object) ? name : undefined
 			}
 			if (node.type !== 'Identifier') return undefined
 			if (isComposable(node.name)) return node.name
