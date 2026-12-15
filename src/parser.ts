@@ -28,6 +28,14 @@ export type MeekoParserServices = ReturnType<typeof parseTypeScript>['services']
 
 export const meta = { name: '@meekojs/eslint-plugin/parser', version: packageVersion }
 
+const directive = /^<!--\s*eslint-(?:disable(?:-next-line|-line)?|enable)(?=\s|-->)[\s\S]*-->$/
+
+/** The comments of the template that turn ESLint rules off or on; the others are not JavaScript comments for any rule. */
+function* directiveComments(node: TemplateNode, text: string): Generator<{ start: number; end: number }> {
+	if (node.nodeName === '#comment' && directive.test(text.slice(node.start, node.end))) yield { start: node.start, end: node.end }
+	for (const child of [...(node.childNodes ?? []), ...(node.content?.childNodes ?? [])]) yield* directiveComments(child, text)
+}
+
 /** Parse component scopes with TypeScript-ESLint, then restore original source nodes and ranges. */
 export function parseForESLint(text: string, options: ParserOptions = {}): Omit<ReturnType<typeof parseTypeScript>, 'services'> & { services: MeekoParserServices } {
 	if (options.project || options.projectService || options.programs) {
@@ -157,6 +165,11 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 	const tokens = result.ast.tokens?.filter((token) => source.original(...token.range)) ?? []
 	const comments = result.ast.comments?.filter((comment) => source.original(...comment.range)) ?? []
 	for (const token of [...tokens, ...comments]) position(token as unknown as Node)
+	// ESLint reads its directives from the comments of the tree, and its own fix for an unused one finds
+	// them by their text, so an HTML comment passes as a block comment with the range of the source.
+	for (const { start, end } of directiveComments(source.template, text)) {
+		comments.push({ type: 'Block', value: text.slice(start + '<!--'.length, end - '-->'.length), range: [start, end], loc: { start: point(start), end: point(end) } } as unknown as TSESTree.Comment)
+	}
 	restore(result.ast as unknown as Node, true)
 	result.ast.tokens = tokens.sort((a, b) => a.range[0] - b.range[0])
 	result.ast.comments = comments.sort((a, b) => a.range[0] - b.range[0])
