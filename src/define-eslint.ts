@@ -10,6 +10,7 @@ import type { PerfectionistRules, UnusedImportsRules } from './optional-rules'
 import type { AttributeGroup } from './rules/attributes-order'
 import type { HtmlSelfClosingOptions } from './rules/html-self-closing'
 import type { NoDynamicClassOptions } from './rules/no-dynamic-class'
+import type { NoUnknownThemeColorOptions } from './rules/no-unknown-theme-color'
 import type { MacroName } from './rules/order-macros'
 import type { SectionName } from './rules/order-sections'
 import type { UiColorTokensOptions } from './rules/ui-color-tokens'
@@ -32,6 +33,7 @@ export type DefineEslintRules = Partial<
 			'meeko/no-autofocus': Linter.RuleEntry<[]>
 			'meeko/no-dynamic-class': Linter.RuleEntry<[NoDynamicClassOptions]>
 			'meeko/no-signal-literal': Linter.RuleEntry<[]>
+			'meeko/no-unknown-theme-color': Linter.RuleEntry<[NoUnknownThemeColorOptions]>
 			'meeko/order-macros': Linter.RuleEntry<[{ order?: MacroName[] }]>
 			'meeko/order-sections': Linter.RuleEntry<[{ order?: SectionName[] }]>
 			'meeko/padding-line-between-macros': Linter.RuleEntry<[]>
@@ -80,7 +82,7 @@ const javascriptFiles = ['**/*.{js,mjs,cjs}']
 const typeScriptFiles = ['**/*.{ts,tsx,mts,cts}']
 const meekoFiles = ['**/*.meeko']
 /** Rules that read every enabled language, not only the components. */
-const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/no-signal-literal', 'meeko/rules-of-composables', 'meeko/ui-color-tokens', 'meeko/ui-spacing-var'])
+const sharedRuleNames = new Set(['meeko/no-dynamic-class', 'meeko/no-signal-literal', 'meeko/no-unknown-theme-color', 'meeko/rules-of-composables', 'meeko/ui-color-tokens', 'meeko/ui-spacing-var'])
 const defaults = ['**/node_modules/**', '**/dist/**', '**/.meeko/**', '**/*.d.meeko.ts', '**/*.generated.ts']
 
 /**

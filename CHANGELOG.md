@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Regla nueva `meeko/no-unknown-theme-color`, en `recommended` y en `defineEslint` con nivel `warn`.** Avisa de las clases de color `ui-*`, `tone-*` o de estado que el tema no declara (`text-ui-success`, `bg-ui-success`, `border-ui-danger`, `text-ui-text`, `text-success-text`): Tailwind no genera nada para ellas y el elemento queda sin color sin que `meeko check` ni la compilación lo digan. Lee `class`, `bind:class`, los atributos `*Class`, `ui` y las cadenas de `.ts`, con variantes, `!` y opacidad, y sugiere la forma correcta (`tone-success text-tone-11`). Compara con los `--color-*` del tema de la copia instalada de `@meekojs/ui`, sin lista propia, y con `themeFiles` y `colors` para los del proyecto; sin tema que comparar, no avisa. Véase [su documentación](docs/rules/no-unknown-theme-color.md) ([meeko#524](https://github.com/meekojs/meeko/issues/524)).
 - **Los comentarios de la plantilla admiten `eslint-disable`, `eslint-enable`, `eslint-disable-next-line` y `eslint-disable-line`**, con su lista de reglas y una descripción tras `--`: `<!-- eslint-disable-next-line meeko/no-autofocus -- sólo se monta al abrirse -->`. Cuentan para `--report-unused-disable-directives`, también con `--fix` ([meeko#450](https://github.com/meekojs/meeko/issues/450)).
 - **Corregido: `meeko/rules-of-composables` avisaba de `gl.useProgram()` de WebGL.** Un método `useX` sólo cuenta como composable si su objeto es un módulo importado entero o un nombre global ([meeko#328](https://github.com/meekojs/meeko/issues/328)).
 
