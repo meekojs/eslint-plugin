@@ -1,0 +1,5 @@
+/* A color of the application itself, declared in its own @theme. */
+@theme {
+	--color-ui-brand: #0af;
+	--color-brand-9: #0af;
+}

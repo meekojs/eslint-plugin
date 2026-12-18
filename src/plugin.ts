@@ -11,6 +11,7 @@ import htmlSelfClosing from './rules/html-self-closing'
 import noAutofocus from './rules/no-autofocus'
 import noDynamicClass from './rules/no-dynamic-class'
 import noSignalLiteral from './rules/no-signal-literal'
+import noUnknownThemeColor from './rules/no-unknown-theme-color'
 import orderMacros from './rules/order-macros'
 import orderSections from './rules/order-sections'
 import paddingLineBetweenMacros from './rules/padding-line-between-macros'
@@ -37,6 +38,7 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
 		'no-autofocus': noAutofocus,
 		'no-dynamic-class': noDynamicClass,
 		'no-signal-literal': noSignalLiteral,
+		'no-unknown-theme-color': noUnknownThemeColor,
 		'order-macros': orderMacros,
 		'order-sections': orderSections,
 		'padding-line-between-macros': paddingLineBetweenMacros,
@@ -93,7 +95,7 @@ plugin.configs.classes = [
 		name: 'meeko/classes',
 		files: ['**/*.{js,mjs,cjs,ts,tsx,mts,cts,meeko}'],
 		plugins: { meeko: plugin },
-		rules: { 'meeko/no-dynamic-class': 'warn' },
+		rules: { 'meeko/no-dynamic-class': 'warn', 'meeko/no-unknown-theme-color': 'warn' },
 	},
 ]
 

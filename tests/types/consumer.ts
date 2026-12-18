@@ -14,6 +14,7 @@ const rules = {
 	'meeko/ui-spacing-var': 'error',
 	'meeko/no-signal-literal': 'off',
 	'meeko/no-dynamic-class': ['warn', { functions: ['defineTheme', 'cva'], allowPatterns: ['^tone-'] }],
+	'meeko/no-unknown-theme-color': ['warn', { themeFiles: ['src/theme.css'], colors: ['ui-brand'] }],
 	'meeko/attributes-order': ['warn', { order: ['ref', 'list', 'conditional', 'definition', 'attributes', 'model', 'bindings', 'spread', 'events', 'content'], alphabetical: true }],
 	'meeko/order-macros': ['error', { order: ['defineProps', 'defineEmits', 'defineModel', 'defineSnippets', 'useElementRef', 'defineExpose'] }],
 	'meeko/padding-line-between-macros': 'error',
