@@ -22,16 +22,6 @@ function hasValueProperty(node: TSESTree.ObjectExpression): boolean {
 }
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)<[], MessageId>({
-	name: 'no-signal-literal',
-	meta: {
-		type: 'problem',
-		docs: { description: 'Avisa de objetos literales anotados como Signal<T>, que el runtime de Meeko no reconoce como señal.' },
-		schema: [],
-		messages: {
-			literal: 'Un objeto literal con `value` no es una señal de Meeko aunque el tipo `{{type}}` lo acepte por su forma: el runtime sólo reconoce las creadas por `signal()` o `lensSignal()`, y el fallo aparece al renderizar. Crea la señal con `lensSignal(() => leer, (siguiente) => escribir)`.',
-		},
-	},
-	defaultOptions: [],
 	create(context) {
 		/** The signal type that the object is annotated with, if any: what it is assigned to, returned as, or cast to. */
 		function annotation(node: TSESTree.ObjectExpression): string | undefined {
@@ -72,8 +62,18 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 			ObjectExpression(node) {
 				if (!hasValueProperty(node)) return
 				const type = annotation(node)
-				if (type) context.report({ node, messageId: 'literal', data: { type } })
+				if (type) context.report({ data: { type }, messageId: 'literal', node })
 			},
 		}
 	},
+	defaultOptions: [],
+	meta: {
+		docs: { description: 'Avisa de objetos literales anotados como Signal<T>, que el runtime de Meeko no reconoce como señal.' },
+		messages: {
+			literal: 'Un objeto literal con `value` no es una señal de Meeko aunque el tipo `{{type}}` lo acepte por su forma: el runtime sólo reconoce las creadas por `signal()` o `lensSignal()`, y el fallo aparece al renderizar. Crea la señal con `lensSignal(() => leer, (siguiente) => escribir)`.',
+		},
+		schema: [],
+		type: 'problem',
+	},
+	name: 'no-signal-literal',
 })

@@ -6,30 +6,30 @@ import { ESLintUtils } from '@typescript-eslint/utils'
 import { template, visit } from '../template'
 
 /** Forma de cierre exigida para una categoría de elementos. */
-export type SelfClosingMode = 'always' | 'never' | 'any'
+export type SelfClosingMode = 'always' | 'any' | 'never'
 
 /** Opciones de `meeko/html-self-closing`. */
 export interface HtmlSelfClosingOptions {
-	/** Elementos HTML: `normal` (`<div>`, `<my-element>`) y `void` (`<input>`, `<br>`). */
-	html?: { normal?: SelfClosingMode; void?: SelfClosingMode }
 	/** Etiquetas de componente (`<AppButton>`), `<component is>`, `<render>` y `<snippet>`. */
 	component?: SelfClosingMode
-	/** Elementos SVG, `<svg>` incluido. */
-	svg?: SelfClosingMode
-	/** Elementos MathML, `<math>` incluido. */
-	math?: SelfClosingMode
+	/** Elementos HTML: `normal` (`<div>`, `<my-element>`) y `void` (`<input>`, `<br>`). */
+	html?: { normal?: SelfClosingMode; void?: SelfClosingMode }
 	/** Trata como vacío el contenido formado sólo por saltos de línea y sangría. Por defecto, `false`. */
 	ignoreWhitespace?: boolean
+	/** Elementos MathML, `<math>` incluido. */
+	math?: SelfClosingMode
+	/** Elementos SVG, `<svg>` incluido. */
+	svg?: SelfClosingMode
 }
 
-type Category = 'normal' | 'void' | 'component' | 'svg' | 'math'
+type Category = 'component' | 'math' | 'normal' | 'svg' | 'void'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 const mathNamespace = 'http://www.w3.org/1998/Math/MathML'
 // The parser's void elements: they never have content or an end tag.
 const voidElements = new Set(['area', 'base', 'basefont', 'bgsound', 'br', 'col', 'embed', 'frame', 'hr', 'img', 'input', 'keygen', 'link', 'meta', 'param', 'source', 'track', 'wbr'])
 const meekoTags = new Set(['component', 'render', 'snippet'])
-const mode = { type: 'string' as const, enum: ['always', 'never', 'any'] }
+const mode = { enum: ['always', 'never', 'any'], type: 'string' as const }
 
 function category(node: TemplateNode): Category | undefined {
 	const tag = node.tagName
@@ -46,37 +46,13 @@ function category(node: TemplateNode): Category | undefined {
 const layoutWhitespace = /^[\t\f ]*(?:\r\n?|\n)[\t\n\f\r ]*$/
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'html-self-closing',
-	meta: {
-		type: 'layout',
-		docs: { description: 'Exige o prohíbe cerrar con /> los elementos y componentes sin contenido de la plantilla.' },
-		fixable: 'code',
-		schema: [
-			{
-				type: 'object',
-				properties: {
-					html: { type: 'object', properties: { normal: mode, void: mode }, additionalProperties: false },
-					component: mode,
-					svg: mode,
-					math: mode,
-					ignoreWhitespace: { type: 'boolean' },
-				},
-				additionalProperties: false,
-			},
-		],
-		messages: {
-			always: 'Cierra <{{name}}> con /> porque no tiene contenido.',
-			never: 'No cierres <{{name}}> con />; escribe {{replacement}}.',
-		},
-	},
-	defaultOptions: [{}] as [HtmlSelfClosingOptions],
 	create(context, [options]) {
 		const modes: Record<Category, SelfClosingMode> = {
-			normal: options.html?.normal ?? 'always',
-			void: options.html?.void ?? 'always',
 			component: options.component ?? 'always',
-			svg: options.svg ?? 'always',
 			math: options.math ?? 'always',
+			normal: options.html?.normal ?? 'always',
+			svg: options.svg ?? 'always',
+			void: options.html?.void ?? 'always',
 		}
 		const empty = (node: TemplateNode): boolean => {
 			const children = [...(node.childNodes ?? []), ...(node.content?.childNodes ?? [])]
@@ -101,24 +77,48 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 					// An unquoted value keeps its `/`: `<input value=a/>` is not self-closing.
 					const lastAttribute = node.attrs?.at(-1)
 					const selfClosing = text[close - 1] === '/' && (lastAttribute?.end ?? 0) < close
-					const loc = { start: context.sourceCode.getLocFromIndex(start), end: context.sourceCode.getLocFromIndex(close + 1) }
+					const loc = { end: context.sourceCode.getLocFromIndex(close + 1), start: context.sourceCode.getLocFromIndex(start) }
 					if (modes[kind] === 'always' && !selfClosing) {
 						const endTag = location.endTag
 						// An element without its end tag (`<li>` closed by the next one) is left alone.
 						if (kind !== 'void' && (!endTag || !empty(node))) return
 						const replacement = /\s/.test(text[close - 1] ?? '') ? '/>' : ' />'
 						const end = kind === 'void' ? close + 1 : base + endTag!.endOffset
-						context.report({ loc, messageId: 'always', data: { name }, fix: (fixer) => fixer.replaceTextRange([close, end], replacement) })
+						context.report({ data: { name }, fix: (fixer) => fixer.replaceTextRange([close, end], replacement), loc, messageId: 'always' })
 					} else if (modes[kind] === 'never' && selfClosing) {
 						// `/` alone on its line keeps the layout of one attribute per line.
 						let from = close - 1
 						const lineStart = text.lastIndexOf('\n', from - 1)
 						if (text.slice(lineStart + 1, from).trim()) while (from > start && /[\t ]/.test(text[from - 1]!)) from--
 						const replacement = kind === 'void' ? '>' : `></${name}>`
-						context.report({ loc, messageId: 'never', data: { name, replacement: kind === 'void' ? `<${name}>` : `<${name}></${name}>` }, fix: (fixer) => fixer.replaceTextRange([from, close + 1], replacement) })
+						context.report({ data: { name, replacement: kind === 'void' ? `<${name}>` : `<${name}></${name}>` }, fix: (fixer) => fixer.replaceTextRange([from, close + 1], replacement), loc, messageId: 'never' })
 					}
 				})
 			},
 		}
 	},
+	defaultOptions: [{}] as [HtmlSelfClosingOptions],
+	meta: {
+		docs: { description: 'Exige o prohíbe cerrar con /> los elementos y componentes sin contenido de la plantilla.' },
+		fixable: 'code',
+		messages: {
+			always: 'Cierra <{{name}}> con /> porque no tiene contenido.',
+			never: 'No cierres <{{name}}> con />; escribe {{replacement}}.',
+		},
+		schema: [
+			{
+				additionalProperties: false,
+				properties: {
+					component: mode,
+					html: { additionalProperties: false, properties: { normal: mode, void: mode }, type: 'object' },
+					ignoreWhitespace: { type: 'boolean' },
+					math: mode,
+					svg: mode,
+				},
+				type: 'object',
+			},
+		],
+		type: 'layout',
+	},
+	name: 'html-self-closing',
 })

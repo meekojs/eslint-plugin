@@ -7,15 +7,6 @@ const booleanAttributes = new Set(['allowfullscreen', 'async', 'autofocus', 'aut
 const reserved = new Set(['is', 'ref', 'html', 'bind', 'model'])
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'prefer-static-bindings',
-	meta: {
-		type: 'suggestion',
-		docs: { description: 'Sustituye bindings literales por atributos estáticos equivalentes.' },
-		fixable: 'code',
-		schema: [],
-		messages: { static: 'Usa un atributo estático para el binding literal {{name}}.' },
-	},
-	defaultOptions: [],
 	create(context) {
 		return {
 			'Program:exit'() {
@@ -46,14 +37,23 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 						} else if (value.value === true && !node.componentName && booleanAttributes.has(name)) replacement = name
 						else continue
 						context.report({
-							loc: { start: context.sourceCode.getLocFromIndex(attribute.start), end: context.sourceCode.getLocFromIndex(attribute.end) },
-							messageId: 'static',
 							data: { name },
 							fix: (fixer) => fixer.replaceTextRange([attribute.start, attribute.end], replacement),
+							loc: { end: context.sourceCode.getLocFromIndex(attribute.end), start: context.sourceCode.getLocFromIndex(attribute.start) },
+							messageId: 'static',
 						})
 					}
 				})
 			},
 		}
 	},
+	defaultOptions: [],
+	meta: {
+		docs: { description: 'Sustituye bindings literales por atributos estáticos equivalentes.' },
+		fixable: 'code',
+		messages: { static: 'Usa un atributo estático para el binding literal {{name}}.' },
+		schema: [],
+		type: 'suggestion',
+	},
+	name: 'prefer-static-bindings',
 })

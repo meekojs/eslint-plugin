@@ -12,26 +12,6 @@ const component = (script, template = '<p>Hola</p>') => `<script lang="ts">${scr
 const invalid = (code, messageId = 'context') => ({ code, errors: [{ messageId }] })
 
 tester.run('rules-of-composables', rule, {
-	valid: [
-		'function useCustom() { const value = useAnything(); return value; }',
-		'const useCustom = () => useAnything();',
-		'export function useCustom() { return { first: useFirst(), second: useSecond() }; }',
-		'async function useCustom() { const result = await useApi(); return result; }',
-		'const tools = { useCustom() { return useAnything(); } };',
-		'function ordinary() { return createId(); }',
-		'function useCustom() { if (!ready) throw new Error(); return useAnything(); }',
-		'const items = [1,2].map(() => createId());',
-		'function ordinary() { return useful(); }',
-		'function ordinary() { return api[useKey](); }',
-		'function draw(gl, program) { gl.useProgram(program); }',
-		'const gl = canvas.getContext("webgl2"); gl.useProgram(program);',
-		'class Scene { draw() { this.gl.useProgram(this.program); } }',
-		{ code: component('const id = useAnything();'), languageOptions: { parser: meekoParser } },
-		{ code: component('function useCustom() { return useAnything(); } const value = useCustom();'), languageOptions: { parser: meekoParser } },
-		{ code: '<script server lang="ts">const value = await useApi();</script>' + component('const id = useId();'), languageOptions: { parser: meekoParser } },
-		{ code: component('const session=await useApi();const items=await useRpcQuery("items");const realtime=useRealtime(session.data.value);'), languageOptions: { parser: meekoParser } },
-		{ code: component('import { useApi as load } from "#app"; const session=await load();const next=useAnything();'), languageOptions: { parser: meekoParser } },
-	],
 	invalid: [
 		invalid('const value = useAnything();'),
 		invalid('function ordinary() { return useAnything(); }'),
@@ -63,6 +43,26 @@ tester.run('rules-of-composables', rule, {
 		{ ...invalid(component('const element=await useElementRef("box");const next=useAnything();'), 'late'), languageOptions: { parser: meekoParser } },
 		{ ...invalid(component('const channel=await useSocket("chat");const next=useAnything();'), 'late'), languageOptions: { parser: meekoParser } },
 		{ ...invalid(component('async function useCustom() { await useApi(); return useAnything(); } const value = useCustom();'), 'late'), languageOptions: { parser: meekoParser } },
+	],
+	valid: [
+		'function useCustom() { const value = useAnything(); return value; }',
+		'const useCustom = () => useAnything();',
+		'export function useCustom() { return { first: useFirst(), second: useSecond() }; }',
+		'async function useCustom() { const result = await useApi(); return result; }',
+		'const tools = { useCustom() { return useAnything(); } };',
+		'function ordinary() { return createId(); }',
+		'function useCustom() { if (!ready) throw new Error(); return useAnything(); }',
+		'const items = [1,2].map(() => createId());',
+		'function ordinary() { return useful(); }',
+		'function ordinary() { return api[useKey](); }',
+		'function draw(gl, program) { gl.useProgram(program); }',
+		'const gl = canvas.getContext("webgl2"); gl.useProgram(program);',
+		'class Scene { draw() { this.gl.useProgram(this.program); } }',
+		{ code: component('const id = useAnything();'), languageOptions: { parser: meekoParser } },
+		{ code: component('function useCustom() { return useAnything(); } const value = useCustom();'), languageOptions: { parser: meekoParser } },
+		{ code: '<script server lang="ts">const value = await useApi();</script>' + component('const id = useId();'), languageOptions: { parser: meekoParser } },
+		{ code: component('const session=await useApi();const items=await useRpcQuery("items");const realtime=useRealtime(session.data.value);'), languageOptions: { parser: meekoParser } },
+		{ code: component('import { useApi as load } from "#app"; const session=await load();const next=useAnything();'), languageOptions: { parser: meekoParser } },
 	],
 })
 

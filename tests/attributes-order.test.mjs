@@ -21,48 +21,38 @@ const tester = new RuleTester({ languageOptions: { parser } })
 const wrap = (attrs, tag = 'div') => `<template><${tag} ${attrs}></${tag}></template>`
 const error = [{ messageId: 'order' }]
 /** The error of an order that only a suggestion fixes, because it moves `names`. */
-const suggested = (names, output) => [{ messageId: 'order', suggestions: [{ messageId: 'reorder', data: { names }, output }] }]
+const suggested = (names, output) => [{ messageId: 'order', suggestions: [{ data: { names }, messageId: 'reorder', output }] }]
 const effectFreeExpressions = ['title', 'title.value', 'state.value?.title', "state.value['title']", 'items[index.value]', "'text'", '1', 'null', 'open.value ? title : other', 'a ?? b ?? c', 'a && b || c', '!open.value', 'typeof title', 'count.value + 1', '`${a.value} ${b}`', 'title as string', 'title!', "['a', title.value]", "{ id: title, 'aria-label': other, [key]: 1, ...rest }", '() => save()', '(event) => emit(event)', 'function () { save() }', '(a, b)']
 const effectfulExpressions = ['read()', 'state.read()', 'state?.read()', 'read?.()', 'new Reader()', 'delete state.title', 'count.value++', '--count.value', 'count.value = 1', 'count.value += 1', 'await load', 'tag`text`', "import('./a')", '[...items]', 'open ? read() : other', 'a ?? read()', '!read()', 'void read()', '`${read()}`', 'items[read()]', 'read().value', '{ id: read() }', '{ [read()]: 1 }', '{ ...read() }', '(a, read())', '(() => read())()', 'read() as string', 'read()!', 'class {}']
 
 tester.run('attributes-order', rule, {
-	valid: [
-		wrap('id="a" title="b" class="c" on:click="save"'),
-		wrap('ref:card each:of="items" each:as="item" each:index="index" each:key="item.id" if:when="visible" is="Card" id="a" class="c" model="value" bind:title="title" bind="attrs" on:save="save" html="content"', 'component'),
-		wrap('id="a" bind:modelValue="title" on:update:modelValue="save"', 'AppInput'),
-		wrap('name="row" params="item"', 'snippet'),
-		wrap('snippet="row" args="item"', 'render'),
-		wrap('alt="a" bind:title="title"'),
-		{ code: wrap('bind:class="classes" class="c" id="a"'), options: [{ order: ['bindings', 'attributes'] }] },
-		{ code: wrap('each:of="items" each:as="item" each:index="index" each:key="item.id"'), options: [{ alphabetical: true }] },
-	],
 	invalid: [
-		{ code: wrap('class="c" if="visible"'), output: wrap('if="visible" class="c"'), errors: error },
-		{ code: wrap('class="c" else-if="visible"'), output: wrap('else-if="visible" class="c"'), errors: error },
-		{ code: wrap('class="c" else'), output: wrap('else class="c"'), errors: error },
-		{ code: '<template><!-- keep --><Card bind:title="title" id="a" /></template>', output: '<template><!-- keep --><Card id="a" bind:title="title" /></template>', errors: error },
-		{ code: wrap('bind:title="title" class="c" id="a"'), output: wrap('class="c" id="a" bind:title="title"'), errors: error },
-		{ code: wrap('bind:title="title" class="c" id="a"', 'Card'), output: wrap('class="c" id="a" bind:title="title"', 'Card'), errors: error },
-		{ code: wrap('class="c" is="Card"', 'component'), output: wrap('is="Card" class="c"', 'component'), errors: error },
-		{ code: wrap('class="c" if:when="visible"'), output: wrap('if:when="visible" class="c"'), errors: error },
-		{ code: wrap('each:of="items" each:as="item" bind:title="item.title" id="t" ref:element class="c" on:click="save"'), output: wrap('ref:element each:of="items" each:as="item" id="t" class="c" bind:title="item.title" on:click="save"'), errors: error },
-		{ code: wrap('model="value" title="t"'), output: wrap('title="t" model="value"'), errors: error },
-		{ code: wrap('model:value="value" title="t"', 'Card'), output: wrap('title="t" model:value="value"', 'Card'), errors: error },
-		{ code: wrap('on:click="save" class="c"'), output: wrap('class="c" on:click="save"'), errors: error },
-		{ code: wrap('on:update:modelValue="save" bind:modelValue="title"', 'AppInput'), output: wrap('bind:modelValue="title" on:update:modelValue="save"', 'AppInput'), errors: error },
-		{ code: wrap('html="content" class="c"'), output: wrap('class="c" html="content"'), errors: error },
-		{ code: wrap('params="item" name="row"', 'snippet'), output: wrap('name="row" params="item"', 'snippet'), errors: error },
-		{ code: wrap('args="item" snippet="row"', 'render'), output: wrap('snippet="row" args="item"', 'render'), errors: error },
-		{ code: wrap('each:key="item.id" each:index="index" each:as="item" each:of="items"'), output: wrap('each:of="items" each:as="item" each:index="index" each:key="item.id"'), errors: error },
-		{ code: wrap('on:save="save" bind:title="getTitle()"', 'Card'), output: null, errors: suggested('bind:title', wrap('bind:title="getTitle()" on:save="save"', 'Card')) },
+		{ code: wrap('class="c" if="visible"'), errors: error, output: wrap('if="visible" class="c"') },
+		{ code: wrap('class="c" else-if="visible"'), errors: error, output: wrap('else-if="visible" class="c"') },
+		{ code: wrap('class="c" else'), errors: error, output: wrap('else class="c"') },
+		{ code: '<template><!-- keep --><Card bind:title="title" id="a" /></template>', errors: error, output: '<template><!-- keep --><Card id="a" bind:title="title" /></template>' },
+		{ code: wrap('bind:title="title" class="c" id="a"'), errors: error, output: wrap('class="c" id="a" bind:title="title"') },
+		{ code: wrap('bind:title="title" class="c" id="a"', 'Card'), errors: error, output: wrap('class="c" id="a" bind:title="title"', 'Card') },
+		{ code: wrap('class="c" is="Card"', 'component'), errors: error, output: wrap('is="Card" class="c"', 'component') },
+		{ code: wrap('class="c" if:when="visible"'), errors: error, output: wrap('if:when="visible" class="c"') },
+		{ code: wrap('each:of="items" each:as="item" bind:title="item.title" id="t" ref:element class="c" on:click="save"'), errors: error, output: wrap('ref:element each:of="items" each:as="item" id="t" class="c" bind:title="item.title" on:click="save"') },
+		{ code: wrap('model="value" title="t"'), errors: error, output: wrap('title="t" model="value"') },
+		{ code: wrap('model:value="value" title="t"', 'Card'), errors: error, output: wrap('title="t" model:value="value"', 'Card') },
+		{ code: wrap('on:click="save" class="c"'), errors: error, output: wrap('class="c" on:click="save"') },
+		{ code: wrap('on:update:modelValue="save" bind:modelValue="title"', 'AppInput'), errors: error, output: wrap('bind:modelValue="title" on:update:modelValue="save"', 'AppInput') },
+		{ code: wrap('html="content" class="c"'), errors: error, output: wrap('class="c" html="content"') },
+		{ code: wrap('params="item" name="row"', 'snippet'), errors: error, output: wrap('name="row" params="item"', 'snippet') },
+		{ code: wrap('args="item" snippet="row"', 'render'), errors: error, output: wrap('snippet="row" args="item"', 'render') },
+		{ code: wrap('each:key="item.id" each:index="index" each:as="item" each:of="items"'), errors: error, output: wrap('each:of="items" each:as="item" each:index="index" each:key="item.id"') },
+		{ code: wrap('on:save="save" bind:title="getTitle()"', 'Card'), errors: suggested('bind:title', wrap('bind:title="getTitle()" on:save="save"', 'Card')), output: null },
 		// `load:lazy` evaluates nothing: the order is fixed, also past a call.
-		{ code: wrap('on:close="read()" load:lazy', 'Dialog'), output: wrap('load:lazy on:close="read()"', 'Dialog'), errors: error },
-		{ code: wrap('on:close="read()" load:lazy="idle"', 'Dialog'), output: wrap('load:lazy="idle" on:close="read()"', 'Dialog'), errors: error },
-		{ code: wrap('bind:z="readZ()" bind:a="readA()"'), options: [{ alphabetical: true }], output: null, errors: suggested('bind:z, bind:a', wrap('bind:a="readA()" bind:z="readZ()"')) },
-		{ code: wrap('bind="attrs" title="t" id="a"'), output: wrap('title="t" id="a" bind="attrs"'), errors: error },
-		{ code: wrap('bind="attrs" bind:title="title"'), output: wrap('bind:title="title" bind="attrs"'), errors: error },
-		{ code: wrap('bind="attrs" class="c"'), output: wrap('class="c" bind="attrs"'), errors: error },
-		{ code: wrap('bind="attrs" style="color: red" bind:class="classes.value"'), output: wrap('style="color: red" bind:class="classes.value" bind="attrs"'), errors: error },
+		{ code: wrap('on:close="read()" load:lazy', 'Dialog'), errors: error, output: wrap('load:lazy on:close="read()"', 'Dialog') },
+		{ code: wrap('on:close="read()" load:lazy="idle"', 'Dialog'), errors: error, output: wrap('load:lazy="idle" on:close="read()"', 'Dialog') },
+		{ code: wrap('bind:z="readZ()" bind:a="readA()"'), errors: suggested('bind:z, bind:a', wrap('bind:a="readA()" bind:z="readZ()"')), options: [{ alphabetical: true }], output: null },
+		{ code: wrap('bind="attrs" title="t" id="a"'), errors: error, output: wrap('title="t" id="a" bind="attrs"') },
+		{ code: wrap('bind="attrs" bind:title="title"'), errors: error, output: wrap('bind:title="title" bind="attrs"') },
+		{ code: wrap('bind="attrs" class="c"'), errors: error, output: wrap('class="c" bind="attrs"') },
+		{ code: wrap('bind="attrs" style="color: red" bind:class="classes.value"'), errors: error, output: wrap('style="color: red" bind:class="classes.value" bind="attrs"') },
 		// The report that had no way out: the spread between bindings of a <component is>.
 		{
 			code: `<template>
@@ -76,6 +66,7 @@ tester.run('attributes-order', rule, {
 		on:click="onClick"
 	></component>
 </template>`,
+			errors: [{ data: { name: 'bind:to', previous: 'bind' }, messageId: 'order' }],
 			output: `<template>
 	<component
 		is="to ? 'MeekoLink' : 'a'"
@@ -87,40 +78,49 @@ tester.run('attributes-order', rule, {
 		on:click="onClick"
 	></component>
 </template>`,
-			errors: [{ messageId: 'order', data: { name: 'bind:to', previous: 'bind' } }],
 		},
 		// As it was reported: `bind:is` is an ordinary binding for the rule, and MEEK030 for the compiler.
 		{
 			code: wrap('bind:is="tag" class="relative" bind="rest" bind:to="to" on:click="onClick"', 'component'),
+			errors: [{ data: { name: 'class', previous: 'bind:is' }, messageId: 'order' }],
 			output: wrap('class="relative" bind:is="tag" bind:to="to" bind="rest" on:click="onClick"', 'component'),
-			errors: [{ messageId: 'order', data: { name: 'class', previous: 'bind:is' } }],
 		},
-		...effectFreeExpressions.map((expression) => ({ code: wrap(`bind="rest" bind:title="${expression}"`), output: wrap(`bind:title="${expression}" bind="rest"`), errors: error })),
-		...effectfulExpressions.map((expression) => ({ code: wrap(`bind="rest" bind:title="${expression}"`), output: null, errors: suggested('bind:title', wrap(`bind:title="${expression}" bind="rest"`)) })),
+		...effectFreeExpressions.map((expression) => ({ code: wrap(`bind="rest" bind:title="${expression}"`), errors: error, output: wrap(`bind:title="${expression}" bind="rest"`) })),
+		...effectfulExpressions.map((expression) => ({ code: wrap(`bind="rest" bind:title="${expression}"`), errors: suggested('bind:title', wrap(`bind:title="${expression}" bind="rest"`)), output: null })),
 		// Only the expressions that swap count: this call stays first.
-		{ code: wrap('bind:title="read()" bind="rest" bind:to="to"'), output: wrap('bind:title="read()" bind:to="to" bind="rest"'), errors: error },
-		{ code: wrap('bind:title="read()" id="a"'), output: wrap('id="a" bind:title="read()"'), errors: error },
+		{ code: wrap('bind:title="read()" bind="rest" bind:to="to"'), errors: error, output: wrap('bind:title="read()" bind:to="to" bind="rest"') },
+		{ code: wrap('bind:title="read()" id="a"'), errors: error, output: wrap('id="a" bind:title="read()"') },
 		// A spread with effects: it counts when it swaps, and a class written before it moves it as well.
-		{ code: wrap('bind="read()" class="c"'), output: wrap('class="c" bind="read()"'), errors: error },
-		{ code: wrap('bind="read()" bind:title="title"'), output: null, errors: suggested('bind', wrap('bind:title="title" bind="read()"')) },
-		{ code: wrap('bind:title="read()" class="c" bind="rest"'), output: null, errors: suggested('bind:title', wrap('class="c" bind:title="read()" bind="rest"')) },
-		{ code: wrap('bind:z="z" bind:class="read()" bind="rest"', 'Card'), options: [{ alphabetical: true }], output: null, errors: suggested('bind:class', wrap('bind:class="read()" bind:z="z" bind="rest"', 'Card')) },
+		{ code: wrap('bind="read()" class="c"'), errors: error, output: wrap('class="c" bind="read()"') },
+		{ code: wrap('bind="read()" bind:title="title"'), errors: suggested('bind', wrap('bind:title="title" bind="read()"')), output: null },
+		{ code: wrap('bind:title="read()" class="c" bind="rest"'), errors: suggested('bind:title', wrap('class="c" bind:title="read()" bind="rest"')), output: null },
+		{ code: wrap('bind:z="z" bind:class="read()" bind="rest"', 'Card'), errors: suggested('bind:class', wrap('bind:class="read()" bind:z="z" bind="rest"', 'Card')), options: [{ alphabetical: true }], output: null },
 		// A control clamps its value to the current max: on an update, the written order of both effects decides.
-		{ code: wrap('bind:value="value.value" bind:max="max.value"', 'input'), options: [{ alphabetical: true }], output: null, errors: suggested('bind:value, bind:max', wrap('bind:max="max.value" bind:value="value.value"', 'input')) },
-		{ code: wrap('bind:value="value.value" bind:max="max.value"', 'Card'), options: [{ alphabetical: true }], output: wrap('bind:max="max.value" bind:value="value.value"', 'Card'), errors: error },
-		{ code: wrap('bind="rest" bind:value="value.value"', 'input'), output: wrap('bind:value="value.value" bind="rest"', 'input'), errors: error },
+		{ code: wrap('bind:value="value.value" bind:max="max.value"', 'input'), errors: suggested('bind:value, bind:max', wrap('bind:max="max.value" bind:value="value.value"', 'input')), options: [{ alphabetical: true }], output: null },
+		{ code: wrap('bind:value="value.value" bind:max="max.value"', 'Card'), errors: error, options: [{ alphabetical: true }], output: wrap('bind:max="max.value" bind:value="value.value"', 'Card') },
+		{ code: wrap('bind="rest" bind:value="value.value"', 'input'), errors: error, output: wrap('bind:value="value.value" bind="rest"', 'input') },
 		// On a custom element `html` is literal text, which the parser leaves alone and the rule cannot analyze.
-		{ code: wrap('html="not an expression" bind:title="title"', 'x-card'), output: null, errors: suggested('html', wrap('bind:title="title" html="not an expression"', 'x-card')) },
+		{ code: wrap('html="not an expression" bind:title="title"', 'x-card'), errors: suggested('html', wrap('bind:title="title" html="not an expression"', 'x-card')), output: null },
 		// The written order decides the value: neither a fix nor a suggestion.
-		{ code: wrap('bind="rest" class="c" bind:class="classes"'), output: null, errors: error },
-		{ code: wrap('bind="read()" id="a" bind:id="other"'), output: null, errors: error },
-		{ code: wrap('bind:id="other" class="c" id="a"'), output: null, errors: error },
-		{ code: wrap('bind:class="classes" class="c" id="a"'), output: null, errors: error },
-		{ code: wrap('title="z" alt="a"'), options: [{ alphabetical: true }], output: wrap('alt="a" title="z"'), errors: error },
-		{ code: wrap('bind:alt="alt" title="z"'), options: [{ alphabetical: true }], output: wrap('title="z" bind:alt="alt"'), errors: error },
-		{ code: wrap('id="a" bind:title="title" class="c"'), options: [{ order: ['bindings'] }], output: wrap('bind:title="title" id="a" class="c"'), errors: error },
-		{ code: wrap('bind:title="title"\r\n\t title="a\nb"\r\n\t id="\u{1f600}"'), output: null, errors: error },
-		{ code: wrap('bind:alt="alt"\r\n\t title="a\nb"\r\n\t id="\u{1f600}"'), output: wrap('title="a\nb"\r\n\t id="\u{1f600}"\r\n\t bind:alt="alt"'), errors: error },
+		{ code: wrap('bind="rest" class="c" bind:class="classes"'), errors: error, output: null },
+		{ code: wrap('bind="read()" id="a" bind:id="other"'), errors: error, output: null },
+		{ code: wrap('bind:id="other" class="c" id="a"'), errors: error, output: null },
+		{ code: wrap('bind:class="classes" class="c" id="a"'), errors: error, output: null },
+		{ code: wrap('title="z" alt="a"'), errors: error, options: [{ alphabetical: true }], output: wrap('alt="a" title="z"') },
+		{ code: wrap('bind:alt="alt" title="z"'), errors: error, options: [{ alphabetical: true }], output: wrap('title="z" bind:alt="alt"') },
+		{ code: wrap('id="a" bind:title="title" class="c"'), errors: error, options: [{ order: ['bindings'] }], output: wrap('bind:title="title" id="a" class="c"') },
+		{ code: wrap('bind:title="title"\r\n\t title="a\nb"\r\n\t id="\u{1f600}"'), errors: error, output: null },
+		{ code: wrap('bind:alt="alt"\r\n\t title="a\nb"\r\n\t id="\u{1f600}"'), errors: error, output: wrap('title="a\nb"\r\n\t id="\u{1f600}"\r\n\t bind:alt="alt"') },
+	],
+	valid: [
+		wrap('id="a" title="b" class="c" on:click="save"'),
+		wrap('ref:card each:of="items" each:as="item" each:index="index" each:key="item.id" if:when="visible" is="Card" id="a" class="c" model="value" bind:title="title" bind="attrs" on:save="save" html="content"', 'component'),
+		wrap('id="a" bind:modelValue="title" on:update:modelValue="save"', 'AppInput'),
+		wrap('name="row" params="item"', 'snippet'),
+		wrap('snippet="row" args="item"', 'render'),
+		wrap('alt="a" bind:title="title"'),
+		{ code: wrap('bind:class="classes" class="c" id="a"'), options: [{ order: ['bindings', 'attributes'] }] },
+		{ code: wrap('each:of="items" each:as="item" each:index="index" each:key="item.id"'), options: [{ alphabetical: true }] },
 	],
 })
 
@@ -156,9 +156,14 @@ test('comments between attributes and duplicate spellings remain parser diagnost
 	}
 })
 
-test('the rule remains optional in recommended and defineEslint', () => {
-	for (const entry of [...plugin.configs.recommended, ...defineEslint()]) assert.equal(entry.rules?.['meeko/attributes-order'], undefined)
-	assert.equal(new Linter().verify(wrap('bind:title="title" id="x"'), defineEslint({ rules: { 'meeko/attributes-order': 'warn' } }), { filename: 'Example.meeko' }).filter((entry) => entry.ruleId === 'meeko/attributes-order').length, 1)
+test('the rule is an error in recommended and defineEslint, and can be turned off', () => {
+	assert.equal(plugin.configs.recommended.find(({ name }) => name === 'meeko/recommended').rules['meeko/attributes-order'], 'error')
+	const reported = (config) => new Linter().verify(wrap('bind:title="title" id="x"'), config, { filename: 'Example.meeko' }).filter((entry) => entry.ruleId === 'meeko/attributes-order')
+	assert.deepEqual(
+		reported(defineEslint()).map(({ severity }) => severity),
+		[2],
+	)
+	assert.deepEqual(reported(defineEslint({ rules: { 'meeko/attributes-order': 'off' } })), [])
 })
 
 test('compiler evaluation order is preserved for binding expressions', () => {
@@ -209,7 +214,7 @@ async function renderedAttributes(script, body) {
 			.filter((entry) => !entry.startsWith('data-meeko'))
 			.sort()
 	} finally {
-		await rm(directory, { recursive: true, force: true })
+		await rm(directory, { force: true, recursive: true })
 	}
 }
 

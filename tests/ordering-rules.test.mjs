@@ -11,6 +11,17 @@ const tester = new RuleTester({ languageOptions: { parser } })
 const script = (body) => `<script lang="ts">${body}</script><template><div></div></template>`
 
 tester.run('order-macros', orderMacros, {
+	invalid: [
+		{ code: script('const emit = defineEmits();\nconst props = defineProps();'), errors: [{ line: 2, messageId: 'order' }], output: script('const props = defineProps();\nconst emit = defineEmits();') },
+		{ code: script('const emit = defineEmits(); // belongs to emit\nconst props = defineProps();'), errors: [{ messageId: 'order' }], output: null },
+		{ code: script('// emit declaration\nconst emit = defineEmits();\nconst props = defineProps();'), errors: [{ messageId: 'order' }], output: null },
+		{ code: script('const emit = defineEmits();\nconst props = defineProps(); // props'), errors: [{ messageId: 'order' }], output: null },
+		{ code: script('const model = defineModel(makeDefault()); const props = defineProps();'), errors: [{ messageId: 'order' }], output: null },
+		{ code: script('const model = defineModel(props); const props = defineProps();'), errors: [{ messageId: 'order' }], output: null },
+		{ code: script('const emit = defineEmits(); await setup(); const props = defineProps();'), errors: [{ messageId: 'order' }], output: null },
+		{ code: script('defineExpose({ focus }); function focus() {}'), errors: [{ messageId: 'expose' }], output: null },
+		{ code: '<script server lang="ts">const emit = defineEmits();\nconst props = defineProps();</script><template><div></div></template>', errors: [{ messageId: 'order' }], output: '<script server lang="ts">const props = defineProps();\nconst emit = defineEmits();</script><template><div></div></template>' },
+	],
 	valid: [
 		script('const props = defineProps<{name: string}>(); const emit = defineEmits();'),
 		script('function nested() { const emit = defineEmits(); const props = defineProps(); }'),
@@ -19,34 +30,29 @@ tester.run('order-macros', orderMacros, {
 		'<script server lang="ts">const emit = defineEmits();</script><script lang="ts">const props = defineProps();</script><template><div></div></template>',
 		script('const props = defineProps(); function focus() {} defineExpose({ focus });'),
 	],
-	invalid: [
-		{ code: script('const emit = defineEmits();\nconst props = defineProps();'), output: script('const props = defineProps();\nconst emit = defineEmits();'), errors: [{ messageId: 'order', line: 2 }] },
-		{ code: script('const emit = defineEmits(); // belongs to emit\nconst props = defineProps();'), output: null, errors: [{ messageId: 'order' }] },
-		{ code: script('// emit declaration\nconst emit = defineEmits();\nconst props = defineProps();'), output: null, errors: [{ messageId: 'order' }] },
-		{ code: script('const emit = defineEmits();\nconst props = defineProps(); // props'), output: null, errors: [{ messageId: 'order' }] },
-		{ code: script('const model = defineModel(makeDefault()); const props = defineProps();'), output: null, errors: [{ messageId: 'order' }] },
-		{ code: script('const model = defineModel(props); const props = defineProps();'), output: null, errors: [{ messageId: 'order' }] },
-		{ code: script('const emit = defineEmits(); await setup(); const props = defineProps();'), output: null, errors: [{ messageId: 'order' }] },
-		{ code: script('defineExpose({ focus }); function focus() {}'), output: null, errors: [{ messageId: 'expose' }] },
-		{ code: '<script server lang="ts">const emit = defineEmits();\nconst props = defineProps();</script><template><div></div></template>', output: '<script server lang="ts">const props = defineProps();\nconst emit = defineEmits();</script><template><div></div></template>', errors: [{ messageId: 'order' }] },
-	],
 })
 
 tester.run('order-sections', orderSections, {
+	invalid: [
+		{ code: '<template><div></div></template>\n<script lang="ts">// script\nconst x = 1;</script>', errors: [{ line: 2, messageId: 'order' }], output: '<script lang="ts">// script\nconst x = 1;</script>\n<template><div></div></template>' },
+		{ code: '<template><div></div></template><!-- script --> <script lang="ts">const x = 1;</script>', errors: [{ messageId: 'order' }], output: null },
+		{ code: '<!-- template --><template><div></div></template><script lang="ts">const x = 1;</script>', errors: [{ messageId: 'order' }], output: null },
+		{ code: '<script lang="ts">const x = 1;</script><script server lang="ts">const y = 2;</script><template><div></div></template>', errors: [{ messageId: 'order' }], output: '<script server lang="ts">const y = 2;</script><script lang="ts">const x = 1;</script><template><div></div></template>' },
+	],
 	valid: [
 		'<script server lang="ts">export const value = 1;</script><script lang="ts">const x = 1;</script><template><div></div></template><style>div { color: red }</style>',
 		'<template><div></div></template>',
 		{ code: '<template><div></div></template><script lang="ts">const x = 1;</script>', options: [{ order: ['template', 'script'] }] },
 	],
-	invalid: [
-		{ code: '<template><div></div></template>\n<script lang="ts">// script\nconst x = 1;</script>', output: '<script lang="ts">// script\nconst x = 1;</script>\n<template><div></div></template>', errors: [{ messageId: 'order', line: 2 }] },
-		{ code: '<template><div></div></template><!-- script --> <script lang="ts">const x = 1;</script>', output: null, errors: [{ messageId: 'order' }] },
-		{ code: '<!-- template --><template><div></div></template><script lang="ts">const x = 1;</script>', output: null, errors: [{ messageId: 'order' }] },
-		{ code: '<script lang="ts">const x = 1;</script><script server lang="ts">const y = 2;</script><template><div></div></template>', output: '<script server lang="ts">const y = 2;</script><script lang="ts">const x = 1;</script><template><div></div></template>', errors: [{ messageId: 'order' }] },
-	],
 })
 
 tester.run('prefer-static-bindings', preferStatic, {
+	invalid: [
+		{ code: '<template><Card bind:label="\'Guardar\'" /></template>', errors: [{ column: 17, line: 1, messageId: 'static' }], output: '<template><Card label="Guardar" /></template>' },
+		{ code: '<template><input bind:disabled="true" /></template>', errors: [{ messageId: 'static' }], output: '<template><input disabled /></template>' },
+		{ code: '<template><div bind:title="\'A &amp; &quot;B&quot; &lt;C&gt;\'"></div></template>', errors: [{ messageId: 'static' }], output: '<template><div title="A &amp; &quot;B&quot; &lt;C&gt;"></div></template>' },
+		{ code: '<template><div bind:title="\'&amp;amp;\'"></div></template>', errors: [{ messageId: 'static' }], output: '<template><div title="&amp;amp;"></div></template>' },
+	],
 	valid: [
 		'<template><input bind:disabled="false" bind:value="12" /></template>',
 		'<template><input bind:disabled="\'\'" /></template>',
@@ -58,12 +64,6 @@ tester.run('prefer-static-bindings', preferStatic, {
 		'<template><svg bind:focusable="true"></svg></template>',
 		'<template><div bind:title="\'\\0\'"></div></template>',
 		'<template><div bind:title="\'A\\r\\n\\tB\'"></div></template>',
-	],
-	invalid: [
-		{ code: '<template><Card bind:label="\'Guardar\'" /></template>', output: '<template><Card label="Guardar" /></template>', errors: [{ messageId: 'static', line: 1, column: 17 }] },
-		{ code: '<template><input bind:disabled="true" /></template>', output: '<template><input disabled /></template>', errors: [{ messageId: 'static' }] },
-		{ code: '<template><div bind:title="\'A &amp; &quot;B&quot; &lt;C&gt;\'"></div></template>', output: '<template><div title="A &amp; &quot;B&quot; &lt;C&gt;"></div></template>', errors: [{ messageId: 'static' }] },
-		{ code: '<template><div bind:title="\'&amp;amp;\'"></div></template>', output: '<template><div title="&amp;amp;"></div></template>', errors: [{ messageId: 'static' }] },
 	],
 })
 

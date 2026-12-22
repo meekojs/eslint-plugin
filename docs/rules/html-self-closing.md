@@ -1,6 +1,6 @@
 # meeko/html-self-closing
 
-Exige cerrar con `/>` los elementos y componentes sin contenido de la plantilla, al estilo de `vue/html-self-closing`: `<div></div>` pasa a `<div />` y `<AppButton></AppButton>`, a `<AppButton />`. Es una regla **optativa**: ni `recommended` ni `defineEslint` la activan por defecto.
+Exige cerrar con `/>` los elementos y componentes sin contenido de la plantilla, al estilo de `vue/html-self-closing`: `<div></div>` pasa a `<div />` y `<AppButton></AppButton>`, a `<AppButton />`. Desde 2.0 está en `recommended` y en `defineEslint` con nivel `error`; se apaga con `rules: { 'meeko/html-self-closing': 'off' }`.
 
 `<div />` es una forma válida desde Meeko `1.8` y compila exactamente igual que `<div></div>` (véase [Elementos sin contenido](https://meekojs.com/docs/api#elementos-sin-contenido-div-)).
 
@@ -93,6 +93,6 @@ El plugin de Prettier de Meeko conserva la forma escrita de los elementos HTML n
 
 El plugin de Prettier no tiene una opción equivalente: duplicaría la decisión de la regla (categorías y espacios en blanco) y dependería de detalles internos del printer HTML de Prettier. Usa la regla con `eslint --fix` y después Prettier.
 
-## Por qué no está en `recommended`
+## Por qué está en `recommended`
 
-En `1.x` la regla no se activa en `recommended` ni en `defineEslint`: activarla generaría avisos y diffs de formato en proyectos existentes sin cambiar su comportamiento. En el monorepo de Meeko daría 94 avisos en 150 archivos `.meeko` con las opciones por defecto.
+En `1.x` la regla era optativa, porque activarla generaba diffs de formato en proyectos existentes. En 2.0 está activada: casi todos los proyectos la activaban a mano con nivel `error`, y `eslint --fix` resuelve todos sus avisos.

@@ -19,11 +19,12 @@ test('script variables, imported components and type-only imports are read by th
 import Card from './Card.meeko';
 import type { User } from './types.js';
 const props = defineProps<{ user: User }>();
+
 const unused = 1;
 </script><template><Card bind:user="props.user">{props.user.name}</Card></template>`)
 	assert.equal(messages.length, 1)
 	assert.match(messages[0].message, /'unused'/)
-	assert.equal(messages[0].line, 5)
+	assert.equal(messages[0].line, 6)
 })
 
 test('each locals shadow outer variables and do not leak to siblings', () => {
@@ -37,7 +38,7 @@ test('each locals shadow outer variables and do not leak to siblings', () => {
 
 test('snippet parameters and callback parameters have nested scopes', () => {
 	const messages = lint(`<script lang="ts">const item = 1; const total = 3; const click = (event: MouseEvent) => console.log(event.type);</script>
-<template><MeekoSelect bind:options="[1]"><snippet name="option" params="item, state">{item + total} {state.selected}</snippet></MeekoSelect><button type="button" on:click="click"></button></template>`)
+<template><MeekoSelect bind:options="[1]"><snippet name="option" params="item, state">{item + total} {state.selected}</snippet></MeekoSelect><button type="button" on:click="click" /></template>`)
 	assert.equal(messages.length, 1)
 	assert.match(messages[0].message, /'item'/)
 })
@@ -70,7 +71,7 @@ test('directives, models, render arguments and custom Meeko-prefixed components 
 		lint(`<script lang="ts">
 import MeekoCard from './Card.meeko';
 const show = true; const value = signal(''); const snippets = defineSnippets<{default: [string]}>();
-</script><template><MeekoCard if:when="show"><input model="value"><render snippet="snippets.default" args="value.value" /></MeekoCard></template>`),
+</script><template><MeekoCard if:when="show"><input model="value" /><render snippet="snippets.default" args="value.value" /></MeekoCard></template>`),
 		[],
 	)
 })
@@ -98,7 +99,7 @@ test('spread bindings and overridden built-ins count as reads; custom element ht
 })
 
 test('conditional snippets evaluate their condition outside the parameter scope', () => {
-	assert.deepEqual(lint(`<script lang="ts">const state = true;</script><template><MeekoSelect><snippet name="option" if:when="state" params="state">{state}</snippet></MeekoSelect></template>`), [])
+	assert.deepEqual(lint(`<script lang="ts">const state = true;</script><template><MeekoSelect><snippet if:when="state" name="option" params="state">{state}</snippet></MeekoSelect></template>`), [])
 })
 
 test('unused template locals report the actual attribute location', () => {

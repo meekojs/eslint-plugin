@@ -2,7 +2,6 @@ import { type Config } from 'prettier'
 
 // The published Prettier plugin of Meeko formats the `.meeko` fixtures and the Markdown of the docs.
 const config: Config & { meekoIndentSections: boolean } = {
-	plugins: ['@meekojs/prettier-plugin'],
 	endOfLine: 'auto',
 	// The plugin keeps the text of a template only with 'css' or 'strict': 'ignore' hands the whitespace to Prettier's HTML printer, which adds or drops visible spaces.
 	htmlWhitespaceSensitivity: 'css',
@@ -14,6 +13,7 @@ const config: Config & { meekoIndentSections: boolean } = {
 			options: { embeddedLanguageFormatting: 'off' },
 		},
 	],
+	plugins: ['@meekojs/prettier-plugin'],
 	printWidth: 800,
 	semi: false,
 	singleAttributePerLine: true,

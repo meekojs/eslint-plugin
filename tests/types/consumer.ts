@@ -4,23 +4,23 @@ import type { Linter } from 'eslint'
 import { defineEslint } from '@meekojs/eslint-plugin'
 
 const rules = {
-	'no-debugger': 'error',
-	eqeqeq: ['error', 'always'],
-	'@typescript-eslint/no-unused-vars': ['warn', { args: 'all', argsIgnorePattern: '^_' }],
 	'@typescript-eslint/no-explicit-any': ['error', { ignoreRestArgs: true }],
+	'@typescript-eslint/no-unused-vars': ['warn', { args: 'all', argsIgnorePattern: '^_' }],
+	eqeqeq: ['error', 'always'],
+	'meeko/attributes-order': ['warn', { alphabetical: true, order: ['ref', 'list', 'conditional', 'definition', 'attributes', 'model', 'bindings', 'spread', 'events', 'content'] }],
 	'meeko/button-has-type': ['error'],
-	'meeko/rules-of-composables': 'error',
+	'meeko/html-self-closing': ['warn', { component: 'always', html: { normal: 'always', void: 'any' }, ignoreWhitespace: true, math: 'always', svg: 'never' }],
 	'meeko/no-autofocus': 0,
-	'meeko/ui-spacing-var': 'error',
+	'meeko/no-dynamic-class': ['warn', { allowPatterns: ['^tone-'], functions: ['defineTheme', 'cva'] }],
 	'meeko/no-signal-literal': 'off',
-	'meeko/no-dynamic-class': ['warn', { functions: ['defineTheme', 'cva'], allowPatterns: ['^tone-'] }],
-	'meeko/no-unknown-theme-color': ['warn', { themeFiles: ['src/theme.css'], colors: ['ui-brand'] }],
-	'meeko/attributes-order': ['warn', { order: ['ref', 'list', 'conditional', 'definition', 'attributes', 'model', 'bindings', 'spread', 'events', 'content'], alphabetical: true }],
+	'meeko/no-unknown-theme-color': ['warn', { colors: ['ui-brand'], themeFiles: ['src/theme.css'] }],
 	'meeko/order-macros': ['error', { order: ['defineProps', 'defineEmits', 'defineModel', 'defineSnippets', 'useElementRef', 'defineExpose'] }],
-	'meeko/padding-line-between-macros': 'error',
 	'meeko/order-sections': ['warn', { order: ['server', 'script', 'template', 'style'] }],
+	'meeko/padding-line-between-macros': 'error',
 	'meeko/prefer-static-bindings': 'warn',
-	'meeko/html-self-closing': ['warn', { html: { normal: 'always', void: 'any' }, component: 'always', svg: 'never', math: 'always', ignoreWhitespace: true }],
+	'meeko/rules-of-composables': 'error',
+	'meeko/ui-spacing-var': 'error',
+	'no-debugger': 'error',
 } satisfies DefineEslintRules
 const options: DefineEslintOptions = { ignores: ['**/build/**'], rules }
 const config: Linter.Config[] = defineEslint(options, { files: ['**/*.js'], rules: { 'no-debugger': 'off' } })
@@ -30,8 +30,8 @@ defineEslint({
 	perfectionist: true,
 	unusedImports: true,
 	rules: {
-		'perfectionist/sort-imports': ['error', { type: 'natural', order: 'asc', sortSideEffects: false }],
-		'perfectionist/sort-named-imports': ['error', { type: 'natural', order: 'asc' }],
+		'perfectionist/sort-imports': ['error', { order: 'asc', sortSideEffects: false, type: 'natural' }],
+		'perfectionist/sort-named-imports': ['error', { order: 'asc', type: 'natural' }],
 		'unused-imports/no-unused-imports': 'error',
 		'unused-imports/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
 	},
@@ -90,7 +90,7 @@ defineEslint({ unusedImports: true, rules: { 'unused-imports/unknown-rule': 'err
 defineEslint({ unusedImports: true, rules: { 'unused-imports/no-unused-vars': ['error', { args: 'sometimes' }] } })
 
 // Without the option imports are sorted, and any Perfectionist rule accepts severity-only overrides.
-defineEslint({ rules: { 'perfectionist/sort-imports': 'error', 'perfectionist/sort-named-imports': ['warn', { type: 'natural', order: 'asc' }] } })
+defineEslint({ rules: { 'perfectionist/sort-imports': 'error', 'perfectionist/sort-named-imports': ['warn', { order: 'asc', type: 'natural' }] } })
 defineEslint({ perfectionist: false })
 // @ts-expect-error Perfectionist activation must be boolean.
 defineEslint({ perfectionist: 'yes' })

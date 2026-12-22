@@ -9,15 +9,6 @@ const names = ['server', 'script', 'template', 'style'] as const
 export type SectionName = (typeof names)[number]
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'order-sections',
-	meta: {
-		type: 'layout',
-		docs: { description: 'Ordena las secciones de un componente Meeko sin modificar su contenido.' },
-		fixable: 'code',
-		schema: [{ type: 'object', properties: { order: { type: 'array', items: { type: 'string', enum: [...names] }, uniqueItems: true, minItems: 1 } }, additionalProperties: false }],
-		messages: { order: 'La sección {{name}} debe aparecer antes de {{previous}}.' },
-	},
-	defaultOptions: [{}] as [{ order?: SectionName[] }],
 	create(context, [options]) {
 		return {
 			'Program:exit'() {
@@ -36,12 +27,21 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 				const safe = [...gaps, source.text.slice(0, first.start), source.text.slice(last.end)].every((gap) => /^\s*$/.test(gap))
 				const misplaced = sorted[mismatch]!
 				context.report({
-					loc: { start: source.getLocFromIndex(misplaced.start), end: source.getLocFromIndex(misplaced.contentStart) },
-					messageId: 'order',
 					data: { name: misplaced.name, previous: sections[mismatch]!.name },
 					fix: safe ? (fixer) => fixer.replaceTextRange([first.start, last.end], sorted.map((section, index) => source.text.slice(section.start, section.end) + (gaps[index] ?? '')).join('')) : null,
+					loc: { end: source.getLocFromIndex(misplaced.contentStart), start: source.getLocFromIndex(misplaced.start) },
+					messageId: 'order',
 				})
 			},
 		}
 	},
+	defaultOptions: [{}] as [{ order?: SectionName[] }],
+	meta: {
+		docs: { description: 'Ordena las secciones de un componente Meeko sin modificar su contenido.' },
+		fixable: 'code',
+		messages: { order: 'La sección {{name}} debe aparecer antes de {{previous}}.' },
+		schema: [{ additionalProperties: false, properties: { order: { items: { enum: [...names], type: 'string' }, minItems: 1, type: 'array', uniqueItems: true } }, type: 'object' }],
+		type: 'layout',
+	},
+	name: 'order-sections',
 })

@@ -16,32 +16,32 @@ export interface UiColorTokensOptions {
 type MessageId = 'literal' | 'palette' | 'removed'
 
 interface Removed {
-	/** Nombre en el sistema contextual; las notas explican la elección cuando no hay una sola. */
-	to: string
 	fix: boolean
 	note?: string
+	/** Nombre en el sistema contextual; las notas explican la elección cuando no hay una sola. */
+	to: string
 }
 
 /** Nombres de color de `theme.css` que el sistema contextual sustituyó, y su equivalente. */
 const removed: Readonly<Record<string, Removed>> = {
-	bg: { to: 'ui-surface', fix: false, note: 'una clase de superficie (`ui-surface-neutral`…) más `bg-ui-surface`' },
-	'bg-subtle': { to: 'ui-panel', fix: false, note: '`ui-panel` o una clase de superficie' },
-	border: { to: 'ui-border', fix: true },
-	'border-strong': { to: 'ui-border-strong', fix: true },
-	control: { to: 'ui-control', fix: true },
-	'control-active': { to: 'ui-control-active', fix: false, note: '`ui-control-active` en campos y controles, `ui-active` en filas y opciones' },
-	'control-border': { to: 'ui-border-strong', fix: true },
-	'control-hover': { to: 'ui-control-hover', fix: false, note: '`ui-control-hover` en campos y controles, `ui-hover` en filas y opciones' },
-	'primary-border': { to: 'ui-accent-border', fix: true },
-	'primary-soft': { to: 'ui-accent-soft', fix: true },
-	'primary-soft-hover': { to: 'ui-accent-soft-hover', fix: true },
-	'primary-text': { to: 'ui-accent-text', fix: true },
-	ring: { to: 'ui-focus', fix: false, note: '`focusRing`/`focusRingInset` de `theme/base/focus.ts` o `border-ui-focus`' },
-	selection: { to: 'ui-selected', fix: false, note: '`ui-selected` para filas; el resaltado de texto usa `::selection`' },
-	surface: { to: 'ui-surface', fix: false, note: 'una clase de superficie (`ui-surface-neutral`…) más `bg-ui-surface`' },
-	'surface-raised': { to: 'ui-surface', fix: false, note: '`ui-surface-raised` más `bg-ui-surface`' },
-	text: { to: 'ui-foreground', fix: true },
-	'text-soft': { to: 'ui-muted', fix: false, note: '`ui-muted` en texto, `ui-subtle` en iconos y decoración, `ui-placeholder` en placeholders' },
+	bg: { fix: false, note: 'una clase de superficie (`ui-surface-neutral`…) más `bg-ui-surface`', to: 'ui-surface' },
+	'bg-subtle': { fix: false, note: '`ui-panel` o una clase de superficie', to: 'ui-panel' },
+	border: { fix: true, to: 'ui-border' },
+	'border-strong': { fix: true, to: 'ui-border-strong' },
+	control: { fix: true, to: 'ui-control' },
+	'control-active': { fix: false, note: '`ui-control-active` en campos y controles, `ui-active` en filas y opciones', to: 'ui-control-active' },
+	'control-border': { fix: true, to: 'ui-border-strong' },
+	'control-hover': { fix: false, note: '`ui-control-hover` en campos y controles, `ui-hover` en filas y opciones', to: 'ui-control-hover' },
+	'primary-border': { fix: true, to: 'ui-accent-border' },
+	'primary-soft': { fix: true, to: 'ui-accent-soft' },
+	'primary-soft-hover': { fix: true, to: 'ui-accent-soft-hover' },
+	'primary-text': { fix: true, to: 'ui-accent-text' },
+	ring: { fix: false, note: '`focusRing`/`focusRingInset` de `theme/base/focus.ts` o `border-ui-focus`', to: 'ui-focus' },
+	selection: { fix: false, note: '`ui-selected` para filas; el resaltado de texto usa `::selection`', to: 'ui-selected' },
+	surface: { fix: false, note: 'una clase de superficie (`ui-surface-neutral`…) más `bg-ui-surface`', to: 'ui-surface' },
+	'surface-raised': { fix: false, note: '`ui-surface-raised` más `bg-ui-surface`', to: 'ui-surface' },
+	text: { fix: true, to: 'ui-foreground' },
+	'text-soft': { fix: false, note: '`ui-muted` en texto, `ui-subtle` en iconos y decoración, `ui-placeholder` en placeholders', to: 'ui-muted' },
 }
 
 const semanticColors = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'danger', 'surface']
@@ -54,12 +54,12 @@ const literalColor = /^(?:white|black)$/u
 const literalFunction = /^\[(?:color:)?(?:#[\da-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\()/iu
 
 interface Finding {
-	messageId: MessageId
+	/** The utility without `!`, `-` or opacity: `bg-primary-9`. */
+	core: string
 	data: Record<string, string>
 	/** Replacement of `core` when the mapping is 1:1. */
 	fix?: string
-	/** The utility without `!`, `-` or opacity: `bg-primary-9`. */
-	core: string
+	messageId: MessageId
 	/** The utility without variants. */
 	utility: string
 }
@@ -67,12 +67,12 @@ interface Finding {
 function analyze(token: string, checks: ReadonlySet<UiColorCheck>): Finding | undefined {
 	const parsed = parseColorClass(token)
 	if (!parsed) return undefined
-	const { core, utility, prefix, name } = parsed
+	const { core, name, prefix, utility } = parsed
 	const base = { core, utility }
 	if (checks.has('removed') && Object.hasOwn(removed, name)) {
 		const target = removed[name]!
 		const replacement = `${prefix}-${target.to}`
-		return { ...base, messageId: 'removed', data: { token, replacement: target.note ? `${replacement} (${target.note})` : `\`${replacement}\`` }, fix: target.fix ? replacement : undefined }
+		return { ...base, data: { replacement: target.note ? `${replacement} (${target.note})` : `\`${replacement}\``, token }, fix: target.fix ? replacement : undefined, messageId: 'removed' }
 	}
 	if (checks.has('palette')) {
 		const step = paletteStep.exec(name)
@@ -80,53 +80,53 @@ function analyze(token: string, checks: ReadonlySet<UiColorCheck>): Finding | un
 			// `tone-N` has no alpha steps: the solid step of the same number is the closest, and the opacity of the utility gives the transparency.
 			const solid = `\`${prefix}-tone-${step[3]}\``
 			const replacement = step[2] ? `${solid} (el paso sólido; para transparencia, \`${prefix}-tone-9/20\` con la opacidad que necesites)` : solid
-			return { ...base, messageId: 'palette', data: { token, color: step[1]!, replacement } }
+			return { ...base, data: { color: step[1]!, replacement, token }, messageId: 'palette' }
 		}
 	}
-	if (checks.has('literal') && (literalColor.test(name) || literalFunction.test(name) || tailwindStep.test(name))) return { ...base, messageId: 'literal', data: { token } }
+	if (checks.has('literal') && (literalColor.test(name) || literalFunction.test(name) || tailwindStep.test(name))) return { ...base, data: { token }, messageId: 'literal' }
 	return undefined
 }
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)<[UiColorTokensOptions], MessageId>({
-	name: 'ui-color-tokens',
-	meta: {
-		type: 'suggestion',
-		docs: { description: 'Protege el sistema de color contextual de @meekojs/ui en las clases de recetas y plantillas.' },
-		fixable: 'code',
-		schema: [
-			{
-				type: 'object',
-				properties: {
-					allow: { type: 'array', items: { type: 'string' }, uniqueItems: true },
-					allowPatterns: { type: 'array', items: { type: 'string' }, uniqueItems: true },
-					checks: { type: 'array', items: { type: 'string', enum: ['removed', 'palette', 'literal'] }, uniqueItems: true },
-				},
-				additionalProperties: false,
-			},
-		],
-		messages: {
-			removed: '`{{token}}` ya no existe en el sistema de color: usa {{replacement}}.',
-			palette: '`{{token}}` pinta con un paso de la paleta: añade `tone-{{color}}` al elemento y usa {{replacement}}, o los colores `ui-accent-*` del contexto.',
-			literal: '`{{token}}` es un color literal: usa un token del contexto (`ui-*`), un tono (`tone-*`) o una variable `--ui-*`.',
-		},
-	},
-	defaultOptions: [{}],
 	create(context, [{ allow = [], allowPatterns = [], checks = ['removed', 'palette', 'literal'] as UiColorCheck[] }]) {
 		const enabled = new Set<UiColorCheck>(checks)
 		const expressions = allowPatterns.map((pattern) => new RegExp(pattern, 'u'))
 		const isAllowed = (token: string, finding: Finding) => allow.includes(token) || allow.includes(finding.utility) || allow.includes(finding.core) || expressions.some((expression) => expression.test(token))
 
-		return classTokenListener(context, ({ token, loc, start }) => {
+		return classTokenListener(context, ({ loc, start, token }) => {
 			const finding = analyze(token, enabled)
 			if (!finding || isAllowed(token, finding)) return
 			const coreStart = start === undefined ? undefined : start + token.lastIndexOf(finding.core)
 			const replacement = finding.fix
 			context.report({
-				loc,
-				messageId: finding.messageId,
 				data: finding.data,
 				fix: replacement !== undefined && coreStart !== undefined ? (fixer) => fixer.replaceTextRange([coreStart, coreStart + finding.core.length], replacement) : null,
+				loc,
+				messageId: finding.messageId,
 			})
 		})
 	},
+	defaultOptions: [{}],
+	meta: {
+		docs: { description: 'Protege el sistema de color contextual de @meekojs/ui en las clases de recetas y plantillas.' },
+		fixable: 'code',
+		messages: {
+			literal: '`{{token}}` es un color literal: usa un token del contexto (`ui-*`), un tono (`tone-*`) o una variable `--ui-*`.',
+			palette: '`{{token}}` pinta con un paso de la paleta: añade `tone-{{color}}` al elemento y usa {{replacement}}, o los colores `ui-accent-*` del contexto.',
+			removed: '`{{token}}` ya no existe en el sistema de color: usa {{replacement}}.',
+		},
+		schema: [
+			{
+				additionalProperties: false,
+				properties: {
+					allow: { items: { type: 'string' }, type: 'array', uniqueItems: true },
+					allowPatterns: { items: { type: 'string' }, type: 'array', uniqueItems: true },
+					checks: { items: { enum: ['removed', 'palette', 'literal'], type: 'string' }, type: 'array', uniqueItems: true },
+				},
+				type: 'object',
+			},
+		],
+		type: 'suggestion',
+	},
+	name: 'ui-color-tokens',
 })

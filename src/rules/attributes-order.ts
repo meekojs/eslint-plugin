@@ -100,19 +100,6 @@ function riskyAttributes(attrs: TemplateAttribute[], sorted: TemplateAttribute[]
 }
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'attributes-order',
-	meta: {
-		type: 'layout',
-		docs: { description: 'Ordena los atributos de elementos y componentes por grupos configurables.' },
-		fixable: 'code',
-		hasSuggestions: true,
-		schema: [{ type: 'object', properties: { order: { type: 'array', items: { type: 'string', enum: [...groups] }, uniqueItems: true, minItems: 1 }, alphabetical: { type: 'boolean' } }, additionalProperties: false }],
-		messages: {
-			order: 'El atributo {{name}} debe aparecer antes de {{previous}}.',
-			reorder: 'Ordena los atributos, aunque cambie cuándo se evalúa {{names}}: revisa que el resultado no dependa de ese orden.',
-		},
-	},
-	defaultOptions: [{}] as [{ order?: AttributeGroup[]; alphabetical?: boolean }],
 	create(context, [options]) {
 		const order = [...(options.order ?? []), ...groups.filter((name) => !options.order?.includes(name))]
 		return {
@@ -150,14 +137,27 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 					const reorder = (fixer: TSESLint.RuleFixer): TSESLint.RuleFix => fixer.replaceTextRange([first.start, last.end], sorted.map((entry, index) => source.text.slice(entry.start, entry.end) + (gaps[index] ?? '')).join(''))
 					const attribute = attrs[misplaced]!
 					context.report({
-						loc: { start: source.getLocFromIndex(attribute.start), end: source.getLocFromIndex(attribute.end) },
-						messageId: 'order',
 						data: { name: attribute.name, previous: attrs[misplaced - 1]!.name },
 						fix: movable && !risky.length ? reorder : null,
-						suggest: risky.length ? [{ messageId: 'reorder', data: { names: risky.map((entry) => entry.name).join(', ') }, fix: reorder }] : [],
+						loc: { end: source.getLocFromIndex(attribute.end), start: source.getLocFromIndex(attribute.start) },
+						messageId: 'order',
+						suggest: risky.length ? [{ data: { names: risky.map((entry) => entry.name).join(', ') }, fix: reorder, messageId: 'reorder' }] : [],
 					})
 				})
 			},
 		}
 	},
+	defaultOptions: [{}] as [{ alphabetical?: boolean; order?: AttributeGroup[] }],
+	meta: {
+		docs: { description: 'Ordena los atributos de elementos y componentes por grupos configurables.' },
+		fixable: 'code',
+		hasSuggestions: true,
+		messages: {
+			order: 'El atributo {{name}} debe aparecer antes de {{previous}}.',
+			reorder: 'Ordena los atributos, aunque cambie cuándo se evalúa {{names}}: revisa que el resultado no dependa de ese orden.',
+		},
+		schema: [{ additionalProperties: false, properties: { alphabetical: { type: 'boolean' }, order: { items: { enum: [...groups], type: 'string' }, minItems: 1, type: 'array', uniqueItems: true } }, type: 'object' }],
+		type: 'layout',
+	},
+	name: 'attributes-order',
 })

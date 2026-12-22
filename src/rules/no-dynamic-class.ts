@@ -5,20 +5,20 @@ import { ESLintUtils } from '@typescript-eslint/utils'
 import { forEachClassBinding, walkNodes } from '../class-bindings'
 
 export interface NoDynamicClassOptions {
-	/** Funciones cuyos argumentos son recetas de clases; por defecto, `defineTheme`. */
-	functions?: string[]
 	/** Expresiones regulares, escritas como texto, que se prueban contra la clase tal como se escribió (`tone-${hue}`). */
 	allowPatterns?: string[]
+	/** Funciones cuyos argumentos son recetas de clases; por defecto, `defineTheme`. */
+	functions?: string[]
 }
 
 type MessageId = 'dynamic'
 
 interface DynamicToken {
-	/** The class as written, with every interpolation as `${…}`. */
-	text: string
 	/** Indexes in `expressions` of the first and the last interpolation of the class. */
 	first: number
 	last: number
+	/** The class as written, with every interpolation as `${…}`. */
+	text: string
 }
 
 /**
@@ -27,7 +27,7 @@ interface DynamicToken {
  */
 function dynamicTokens(quasis: readonly TSESTree.TemplateElement[], expressions: readonly TSESTree.Expression[], sourceOf: (expression: TSESTree.Expression) => string): DynamicToken[] {
 	const found: DynamicToken[] = []
-	let current: (Partial<DynamicToken> & { text: string; fixed: boolean }) | undefined
+	let current: (Partial<DynamicToken> & { fixed: boolean; text: string }) | undefined
 	const close = () => {
 		if (current?.fixed && current.first !== undefined && current.last !== undefined) found.push(current as DynamicToken)
 		current = undefined
@@ -37,14 +37,14 @@ function dynamicTokens(quasis: readonly TSESTree.TemplateElement[], expressions:
 			if (!piece) continue
 			if (/^\s+$/u.test(piece)) close()
 			else {
-				current ??= { text: '', fixed: false }
+				current ??= { fixed: false, text: '' }
 				current.text += piece
 				current.fixed = true
 			}
 		}
 		const expression = expressions[index]
 		if (!expression) return
-		current ??= { text: '', fixed: false }
+		current ??= { fixed: false, text: '' }
 		current.text += `\${${sourceOf(expression)}}`
 		current.first ??= index
 		current.last = index
@@ -54,26 +54,7 @@ function dynamicTokens(quasis: readonly TSESTree.TemplateElement[], expressions:
 }
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)<[NoDynamicClassOptions], MessageId>({
-	name: 'no-dynamic-class',
-	meta: {
-		type: 'problem',
-		docs: { description: 'Avisa de las clases de Tailwind construidas por interpolación, que Tailwind no ve y no genera.' },
-		schema: [
-			{
-				type: 'object',
-				properties: {
-					functions: { type: 'array', items: { type: 'string' }, uniqueItems: true },
-					allowPatterns: { type: 'array', items: { type: 'string' }, uniqueItems: true },
-				},
-				additionalProperties: false,
-			},
-		],
-		messages: {
-			dynamic: '`{{token}}` construye una clase por interpolación: Tailwind lee el código fuente sin ejecutarlo, así que no genera su CSS y la clase llega al HTML sin estilo. Escribe cada clase completa y elige entre ellas, por ejemplo con un mapa (`{ primary: "bg-primary-9", … }[tone]`).',
-		},
-	},
-	defaultOptions: [{}],
-	create(context, [{ functions = ['defineTheme'], allowPatterns = [] }]) {
+	create(context, [{ allowPatterns = [], functions = ['defineTheme'] }]) {
 		const recipes = new Set(functions)
 		const expressions = allowPatterns.map((pattern) => new RegExp(pattern, 'u'))
 		const source = context.sourceCode.text
@@ -81,13 +62,13 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 		/** `base` is the offset in the file that the ranges of `template` are relative to. */
 		function check(template: TSESTree.TemplateLiteral, base: number) {
 			const sourceOf = (expression: TSESTree.Expression) => source.slice(base + expression.range[0], base + expression.range[1])
-			for (const { text, first, last } of dynamicTokens(template.quasis, template.expressions, sourceOf)) {
+			for (const { first, last, text } of dynamicTokens(template.quasis, template.expressions, sourceOf)) {
 				if (expressions.some((expression) => expression.test(text))) continue
 				// From the `${` of the first interpolation to the `}` of the last one: a template element spans its delimiters.
 				context.report({
-					loc: { start: context.sourceCode.getLocFromIndex(base + template.quasis[first]!.range[1] - 2), end: context.sourceCode.getLocFromIndex(base + template.quasis[last + 1]!.range[0] + 1) },
-					messageId: 'dynamic',
 					data: { token: text },
+					loc: { end: context.sourceCode.getLocFromIndex(base + template.quasis[last + 1]!.range[0] + 1), start: context.sourceCode.getLocFromIndex(base + template.quasis[first]!.range[1] - 2) },
+					messageId: 'dynamic',
 				})
 			}
 		}
@@ -101,9 +82,6 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 		}
 
 		return {
-			TemplateLiteral(node) {
-				if (node.parent?.type !== 'TaggedTemplateExpression' && inRecipe(node)) check(node, 0)
-			},
 			'Program:exit'() {
 				forEachClassBinding(context, (expression, base) => {
 					walkNodes(expression, (node) => {
@@ -111,6 +89,28 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 					})
 				})
 			},
+			TemplateLiteral(node) {
+				if (node.parent?.type !== 'TaggedTemplateExpression' && inRecipe(node)) check(node, 0)
+			},
 		}
 	},
+	defaultOptions: [{}],
+	meta: {
+		docs: { description: 'Avisa de las clases de Tailwind construidas por interpolación, que Tailwind no ve y no genera.' },
+		messages: {
+			dynamic: '`{{token}}` construye una clase por interpolación: Tailwind lee el código fuente sin ejecutarlo, así que no genera su CSS y la clase llega al HTML sin estilo. Escribe cada clase completa y elige entre ellas, por ejemplo con un mapa (`{ primary: "bg-primary-9", … }[tone]`).',
+		},
+		schema: [
+			{
+				additionalProperties: false,
+				properties: {
+					allowPatterns: { items: { type: 'string' }, type: 'array', uniqueItems: true },
+					functions: { items: { type: 'string' }, type: 'array', uniqueItems: true },
+				},
+				type: 'object',
+			},
+		],
+		type: 'problem',
+	},
+	name: 'no-dynamic-class',
 })

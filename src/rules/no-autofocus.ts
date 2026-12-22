@@ -3,15 +3,6 @@ import { ESLintUtils } from '@typescript-eslint/utils'
 import { template, visit } from '../template'
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'no-autofocus',
-	meta: {
-		type: 'suggestion',
-		docs: { description: 'Evita autofocus en elementos HTML, que puede mover el foco sin intervención del usuario.' },
-		schema: [],
-		hasSuggestions: true,
-		messages: { unexpected: 'Evita autofocus en este elemento HTML.', remove: 'Quitar autofocus.' },
-	},
-	defaultOptions: [],
 	create(context) {
 		return {
 			'Program:exit'() {
@@ -22,12 +13,21 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 					const attribute = node.attrs?.find((entry) => entry.name === 'autofocus')
 					if (!attribute) return
 					context.report({
-						loc: { start: context.sourceCode.getLocFromIndex(attribute.start), end: context.sourceCode.getLocFromIndex(attribute.end) },
+						loc: { end: context.sourceCode.getLocFromIndex(attribute.end), start: context.sourceCode.getLocFromIndex(attribute.start) },
 						messageId: 'unexpected',
-						suggest: [{ messageId: 'remove', fix: (fixer) => fixer.removeRange([attribute.start, attribute.end]) }],
+						suggest: [{ fix: (fixer) => fixer.removeRange([attribute.start, attribute.end]), messageId: 'remove' }],
 					})
 				})
 			},
 		}
 	},
+	defaultOptions: [],
+	meta: {
+		docs: { description: 'Evita autofocus en elementos HTML, que puede mover el foco sin intervención del usuario.' },
+		hasSuggestions: true,
+		messages: { remove: 'Quitar autofocus.', unexpected: 'Evita autofocus en este elemento HTML.' },
+		schema: [],
+		type: 'suggestion',
+	},
+	name: 'no-autofocus',
 })
