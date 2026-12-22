@@ -1,8 +1,8 @@
 # Cambios de ESLint para Meeko
 
-## Sin publicar
+## 2.0.0 — 2026-12-22
 
-### 2.0.0: los valores por defecto que repetían los proyectos
+### Los valores por defecto que repetían los proyectos
 
 `defineEslint()` sin opciones trae lo que casi todos los proyectos activaban a mano, para que todos se formateen igual. El primer `eslint --fix` después de actualizar reordena mucho código: haz ese commit aparte. Véase [meekojs/eslint-plugin#8](https://github.com/meekojs/eslint-plugin/issues/8).
 
