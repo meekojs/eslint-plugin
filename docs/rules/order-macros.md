@@ -14,4 +14,4 @@ El autofix sólo ordena un bloque consecutivo independiente con argumentos liter
 
 `defineExpose` debe ir después de la lógica del componente. Siempre requiere corrección manual; no se mueve con autofix.
 
-Es una regla optativa, disponible con `defineEslint` y el plugin directo.
+Desde 2.0 está en `recommended` y en `defineEslint` con nivel `error`; se apaga con `rules: { 'meeko/order-macros': 'off' }`.

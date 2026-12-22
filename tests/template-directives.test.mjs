@@ -15,7 +15,7 @@ const config = [
 	},
 ]
 const file = (template) => `<script lang="ts">\nconst id = 1\n</script>\n<template>\n${template}\n</template>\n`
-const lint = (template) => new Linter().verify(file(template), config, 'a.meeko').map(({ ruleId, line, message }) => `${line} ${ruleId ?? message}`)
+const lint = (template) => new Linter().verify(file(template), config, 'a.meeko').map(({ line, message, ruleId }) => `${line} ${ruleId ?? message}`)
 
 const cases = [
 	['a directive for the next line', '<!-- eslint-disable-next-line meeko/no-autofocus -->\n<input autofocus />', []],

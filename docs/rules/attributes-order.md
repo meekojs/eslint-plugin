@@ -1,6 +1,6 @@
 # meeko/attributes-order
 
-Ordena los atributos de elementos HTML y etiquetas de componente por grupos para facilitar la lectura de plantillas. Es una regla **optativa**: ni `recommended` ni `defineEslint` la activan por defecto.
+Ordena los atributos de elementos HTML y etiquetas de componente por grupos para facilitar la lectura de plantillas. Desde 2.0 está en `recommended` y en `defineEslint` con nivel `error`; se apaga con `rules: { 'meeko/attributes-order': 'off' }`.
 
 ## Configuración
 

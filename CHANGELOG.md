@@ -2,6 +2,27 @@
 
 ## Sin publicar
 
+### 2.0.0: los valores por defecto que repetían los proyectos
+
+`defineEslint()` sin opciones trae lo que casi todos los proyectos activaban a mano, para que todos se formateen igual. El primer `eslint --fix` después de actualizar reordena mucho código: haz ese commit aparte. Véase [meekojs/eslint-plugin#8](https://github.com/meekojs/eslint-plugin/issues/8).
+
+- **Reglas de componentes en `recommended` y `defineEslint`, con nivel `error`:** `order-sections`, `order-macros`, `padding-line-between-macros`, `attributes-order`, `html-self-closing` y `prefer-static-bindings`. `button-has-type` pasa de `warn` a `error`.
+- **`unusedImports` vale `true` por defecto.** Ignora con `_` también el error de un `catch`, los elementos de un array desestructurado y las propiedades separadas con `...rest` (`ignoreRestSiblings`). Lo mismo vale para `@typescript-eslint/no-unused-vars` en `recommended`.
+- **Perfectionist, sin la opción, con nivel `error`:** además de los imports, ordena exports, objetos, interfaces, tipos de objeto, uniones, intersecciones y `extends`/`implements`. En objetos, interfaces y tipos de objeto `id` va primero. No ordena los objetos que se pasan directamente a `defineX` (TypeScript infiere sus genéricos según el orden de las claves) ni los valores cuyo orden lee el código. `perfectionist: true` pasa también a `error`.
+- **`@typescript-eslint/consistent-type-imports`** con `import type` aparte, en TypeScript y `.meeko`.
+- **`prefer-const`** con `ignoreReadBeforeAssign`.
+- **`reportUnusedDisableDirectives: 'error'`.**
+- **Variables globales de Node** en `.mjs`, `.cjs`, `*.config.js` y el JavaScript de `scripts/` y `tests/`.
+- **`rules-of-composables` no se aplica en `server/` ni en `tests/`**, donde los handlers y las pruebas llaman a helpers como `useDb()` fuera de un setup.
+
+#### Migrar desde 1.x
+
+1. Borra de tu `eslint.config.ts` lo que ya es por defecto: `javascript`, `typescript` y `meeko: true`, `perfectionist: true` si sólo lo usabas para ordenar objetos, `unusedImports: true`, las reglas de componentes de arriba, `consistent-type-imports`, `prefer-const`, `sort-imports`/`sort-named-imports`, `reportUnusedDisableDirectives`, `globals.node` para scripts y pruebas, `'no-undef': 'off'` y `rules-of-composables: 'off'` en `server/**` y `tests/**`.
+2. Ejecuta `eslint --fix` y revisa el diff. Si el orden de un objeto importa (lo que se serializa o se recorre), apágalo con `// eslint-disable-next-line perfectionist/sort-objects -- motivo`.
+3. Para volver a lo de 1.x en una regla, ponla en `rules` con su valor anterior: `'perfectionist/sort-objects': 'off'` o `unusedImports: false`.
+
+### Otros cambios
+
 - **Regla nueva `meeko/no-unknown-theme-color`, en `recommended` y en `defineEslint` con nivel `warn`.** Avisa de las clases de color `ui-*`, `tone-*` o de estado que el tema no declara (`text-ui-success`, `bg-ui-success`, `border-ui-danger`, `text-ui-text`, `text-success-text`): Tailwind no genera nada para ellas y el elemento queda sin color sin que `meeko check` ni la compilación lo digan. Lee `class`, `bind:class`, los atributos `*Class`, `ui` y las cadenas de `.ts`, con variantes, `!` y opacidad, y sugiere la forma correcta (`tone-success text-tone-11`). Compara con los `--color-*` del tema de la copia instalada de `@meekojs/ui`, sin lista propia, y con `themeFiles` y `colors` para los del proyecto; sin tema que comparar, no avisa. Véase [su documentación](docs/rules/no-unknown-theme-color.md) ([meeko#524](https://github.com/meekojs/meeko/issues/524)).
 - **Los comentarios de la plantilla admiten `eslint-disable`, `eslint-enable`, `eslint-disable-next-line` y `eslint-disable-line`**, con su lista de reglas y una descripción tras `--`: `<!-- eslint-disable-next-line meeko/no-autofocus -- sólo se monta al abrirse -->`. Cuentan para `--report-unused-disable-directives`, también con `--fix` ([meeko#450](https://github.com/meekojs/meeko/issues/450)).
 - **Corregido: `meeko/rules-of-composables` avisaba de `gl.useProgram()` de WebGL.** Un método `useX` sólo cuenta como composable si su objeto es un módulo importado entero o un nombre global ([meeko#328](https://github.com/meekojs/meeko/issues/328)).

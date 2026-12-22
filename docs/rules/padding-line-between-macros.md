@@ -25,4 +25,4 @@ Comprende `defineProps`, `defineEmits`, `defineModel`, `defineSnippets`, `useEle
 
 `eslint --fix` inserta la separación conservando indentación, LF/CRLF y comentarios. Una línea vacía dentro de un comentario no cuenta como separación. Las funciones o imports locales que se llamen igual no se consideran macros. La regla no cruza secciones de script y no mueve código; puede combinarse con `meeko/order-macros`. No exige separación antes de una macro si la declaración anterior no es otra macro, ni añade una línea al final del script cuando no hay más código.
 
-No admite opciones y se activa explícitamente: no forma parte de `recommended`.
+No admite opciones. Desde 2.0 está en `recommended` y en `defineEslint` con nivel `error`; se apaga con `rules: { 'meeko/padding-line-between-macros': 'off' }`.

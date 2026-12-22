@@ -9,30 +9,30 @@ import { relocate, Source } from './source'
 import { packageVersion } from './version'
 
 interface Point {
-	line: number
 	column: number
+	line: number
 }
 interface Node {
-	type: string
-	range: [number, number]
-	loc: { start: Point; end: Point }
 	[key: string]: unknown
+	loc: { end: Point; start: Point }
+	range: [number, number]
+	type: string
 }
 
-export type MeekoParserServices = ReturnType<typeof parseTypeScript>['services'] & {
+export type MeekoParserServices = {
 	readonly isMeeko: true
-	readonly templateBody: TemplateNode
 	/** Rangos de los scripts originales; excluyen la plantilla y el scaffolding del análisis. */
-	readonly scriptRanges: ReadonlyArray<{ start: number; end: number }>
-}
+	readonly scriptRanges: ReadonlyArray<{ end: number; start: number }>
+	readonly templateBody: TemplateNode
+} & ReturnType<typeof parseTypeScript>['services']
 
 export const meta = { name: '@meekojs/eslint-plugin/parser', version: packageVersion }
 
 const directive = /^<!--\s*eslint-(?:disable(?:-next-line|-line)?|enable)(?=\s|-->)[\s\S]*-->$/
 
 /** The comments of the template that turn ESLint rules off or on; the others are not JavaScript comments for any rule. */
-function* directiveComments(node: TemplateNode, text: string): Generator<{ start: number; end: number }> {
-	if (node.nodeName === '#comment' && directive.test(text.slice(node.start, node.end))) yield { start: node.start, end: node.end }
+function* directiveComments(node: TemplateNode, text: string): Generator<{ end: number; start: number }> {
+	if (node.nodeName === '#comment' && directive.test(text.slice(node.start, node.end))) yield { end: node.end, start: node.start }
 	for (const child of [...(node.childNodes ?? []), ...(node.content?.childNodes ?? [])]) yield* directiveComments(child, text)
 }
 
@@ -48,21 +48,21 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 	} catch (error) {
 		if (!(error instanceof MeekoCompileError)) throw error
 		throw Object.assign(new SyntaxError(error.diagnostic.message), {
+			column: error.diagnostic.location.column,
 			index: error.diagnostic.location.offset,
 			lineNumber: error.diagnostic.location.line,
-			column: error.diagnostic.location.column,
 		})
 	}
 	let result: ReturnType<typeof parseTypeScript>
 	try {
 		result = parseTypeScript(source.code, {
 			...options,
-			filePath: filename.replace(/\.meeko$/, '.ts'),
-			sourceType: 'module',
-			range: true,
-			loc: true,
-			tokens: true,
 			comment: true,
+			filePath: filename.replace(/\.meeko$/, '.ts'),
+			loc: true,
+			range: true,
+			sourceType: 'module',
+			tokens: true,
 		})
 	} catch (error) {
 		if (typeof error === 'object' && error !== null && 'index' in error && typeof error.index === 'number') {
@@ -93,7 +93,7 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 	// leave the AST, so flow rules such as no-useless-assignment would see an assignment nobody reads.
 	if (source.serverExports.length)
 		for (const scope of manager.scopes) {
-			if (scope.type !== 'function' || (scope.block as { id?: { name?: string } | null }).id?.name !== '__meeko_server') continue
+			if (scope.type !== 'function' || (scope.block as { id?: null | { name?: string } }).id?.name !== '__meeko_server') continue
 			for (const variable of scope.variables) if (source.serverExports.includes(variable.name)) variable.eslintUsed = true
 		}
 	// Scope scaffolding introduces internal names and default list indexes, not user variables.
@@ -125,13 +125,13 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 			if (lines[middle] <= offset) low = middle
 			else high = middle - 1
 		}
-		return { line: low + 1, column: offset - lines[low] }
+		return { column: offset - lines[low], line: low + 1 }
 	}
 	const position = (node: Node): void => {
 		const start = source.offset(node.range[0])
 		const end = source.offset(node.range[1], true)
 		node.range = [Math.min(start, end), Math.max(start, end)]
-		node.loc = { start: point(node.range[0]), end: point(node.range[1]) }
+		node.loc = { end: point(node.range[1]), start: point(node.range[0]) }
 	}
 	const restore = (node: Node, root = false): Node | undefined => {
 		const original = source.original(...node.range)
@@ -150,7 +150,7 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 		}
 		if (root) {
 			node.range = [0, text.length]
-			node.loc = { start: point(0), end: point(text.length) }
+			node.loc = { end: point(text.length), start: point(0) }
 		} else {
 			position(node)
 			if (!original) {
@@ -167,8 +167,8 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 	for (const token of [...tokens, ...comments]) position(token as unknown as Node)
 	// ESLint reads its directives from the comments of the tree, and its own fix for an unused one finds
 	// them by their text, so an HTML comment passes as a block comment with the range of the source.
-	for (const { start, end } of directiveComments(source.template, text)) {
-		comments.push({ type: 'Block', value: text.slice(start + '<!--'.length, end - '-->'.length), range: [start, end], loc: { start: point(start), end: point(end) } } as unknown as TSESTree.Comment)
+	for (const { end, start } of directiveComments(source.template, text)) {
+		comments.push({ loc: { end: point(end), start: point(start) }, range: [start, end], type: 'Block', value: text.slice(start + '<!--'.length, end - '-->'.length) } as unknown as TSESTree.Comment)
 	}
 	restore(result.ast as unknown as Node, true)
 	result.ast.tokens = tokens.sort((a, b) => a.range[0] - b.range[0])
@@ -182,10 +182,10 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 			[section.contentEnd, section.end],
 		]) {
 			result.ast.tokens.push({
+				loc: { end: point(end), start: point(start) },
+				range: [start, end],
 				type: 'MeekoScriptBoundary',
 				value: text.slice(start, end),
-				range: [start, end],
-				loc: { start: point(start), end: point(end) },
 			} as unknown as TSESTree.Token)
 		}
 	}
@@ -195,8 +195,8 @@ export function parseForESLint(text: string, options: ParserOptions = {}): Omit<
 	return {
 		ast: result.ast,
 		scopeManager: manager,
+		services: { ...result.services, isMeeko: true, scriptRanges: source.scripts.map((section) => ({ end: section.contentEnd, start: section.contentStart })), templateBody: source.template } satisfies MeekoParserServices,
 		visitorKeys: { ...keys, MeekoScope: ['children'] },
-		services: { ...result.services, isMeeko: true, templateBody: source.template, scriptRanges: source.scripts.map((section) => ({ start: section.contentStart, end: section.contentEnd })) } satisfies MeekoParserServices,
 	}
 }
 

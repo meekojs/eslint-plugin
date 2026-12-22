@@ -18,15 +18,6 @@ function literal(node: TSESTree.Node): boolean {
 }
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'order-macros',
-	meta: {
-		type: 'layout',
-		docs: { description: 'Ordena las macros de Meeko y sitúa defineExpose después de la lógica del script.' },
-		fixable: 'code',
-		schema: [{ type: 'object', properties: { order: { type: 'array', items: { type: 'string', enum: [...names] }, uniqueItems: true, minItems: 1 } }, additionalProperties: false }],
-		messages: { order: 'La macro {{name}} debe aparecer antes de {{previous}}.', expose: 'Sitúa defineExpose después de las declaraciones y la lógica del script.' },
-	},
-	defaultOptions: [{}] as [{ order?: MacroName[] }],
 	create(context, [options]) {
 		const statements: TSESTree.Node[] = []
 		function collect(node: TSESTree.Node): void {
@@ -34,7 +25,6 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 			if (parentType === 'Program' || parentType === 'MeekoScope') statements.push(node)
 		}
 		return {
-			'VariableDeclaration, ExpressionStatement, FunctionDeclaration, ClassDeclaration, IfStatement, ForStatement, ThrowStatement, TryStatement, WhileStatement, SwitchStatement': collect,
 			'Program:exit'() {
 				if (!template(context)) return
 				const source = context.sourceCode
@@ -46,15 +36,15 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 					const macros = entries.flatMap((node) => {
 						const macro = macroStatement(source, node)
 						if (!macro) return []
-						const { name, expression } = macro
+						const { expression, name } = macro
 						const safe = name !== 'defineExpose' && expression.arguments.every(literal) && (node.type !== 'VariableDeclaration' || node.declarations[0]!.id.type === 'Identifier')
-						return [{ node, name, safe }]
+						return [{ name, node, safe }]
 					})
 					let highest: (typeof macros)[number] | undefined
 					let reported = false
 					for (const macro of macros) {
 						if (macro.name === 'defineExpose' && entries.some((entry) => entry.range[0] > macro.node.range[1])) {
-							context.report({ node: macro.node, messageId: 'expose' })
+							context.report({ messageId: 'expose', node: macro.node })
 						}
 						if (highest && order.indexOf(macro.name) < order.indexOf(highest.name)) {
 							// Only reorder the whole consecutive literal-only block once. Whitespace-only
@@ -63,8 +53,6 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 							const commented = source.getAllComments().some((comment) => comment.range[0] >= section.contentStart && comment.range[1] <= section.contentEnd)
 							const safe = !reported && !commented && macros.every((entry) => entry.safe) && gaps.every((gap) => /^\s*$/.test(gap))
 							context.report({
-								node: macro.node,
-								messageId: 'order',
 								data: { name: macro.name, previous: highest.name },
 								fix: safe
 									? (fixer) =>
@@ -76,12 +64,24 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 													.join(''),
 											)
 									: null,
+								messageId: 'order',
+								node: macro.node,
 							})
 							reported = true
 						} else highest = macro
 					}
 				}
 			},
+			'VariableDeclaration, ExpressionStatement, FunctionDeclaration, ClassDeclaration, IfStatement, ForStatement, ThrowStatement, TryStatement, WhileStatement, SwitchStatement': collect,
 		}
 	},
+	defaultOptions: [{}] as [{ order?: MacroName[] }],
+	meta: {
+		docs: { description: 'Ordena las macros de Meeko y sitúa defineExpose después de la lógica del script.' },
+		fixable: 'code',
+		messages: { expose: 'Sitúa defineExpose después de las declaraciones y la lógica del script.', order: 'La macro {{name}} debe aparecer antes de {{previous}}.' },
+		schema: [{ additionalProperties: false, properties: { order: { items: { enum: [...names], type: 'string' }, minItems: 1, type: 'array', uniqueItems: true } }, type: 'object' }],
+		type: 'layout',
+	},
+	name: 'order-macros',
 })

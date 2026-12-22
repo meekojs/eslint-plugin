@@ -16,27 +16,38 @@ pnpm add -D eslint jiti @meekojs/eslint-plugin
 // eslint.config.ts
 import { defineEslint } from '@meekojs/eslint-plugin'
 
-export default defineEslint({
-	unusedImports: true,
-	rules: {
-		'meeko/button-has-type': 'error',
-	},
-})
+export default defineEslint()
 ```
 
 ```sh
 pnpm exec eslint . --fix
 ```
 
+## Qué activa por defecto
+
+Sin opciones, `defineEslint()` deja todos los proyectos con el mismo formato. Casi todo se corrige con `--fix`:
+
+- **Bases**: `eslint:recommended`, `typescript-eslint` `recommended` (sin información de tipos) y el parser de `.meeko`.
+- **Componentes**, con nivel `error`: `order-sections`, `order-macros`, `padding-line-between-macros`, `attributes-order`, `html-self-closing`, `prefer-static-bindings` y `button-has-type`; `no-autofocus` con `warn`.
+- **Imports**: borra los que no se usan (`unusedImports`), escribe `import type` aparte (`consistent-type-imports`) y los ordena.
+- **Variables**: `prefer-const`, y las que no se usan dan error salvo si empiezan por `_`.
+- **Comentarios `eslint-disable`** que ya no desactivan nada: dan error.
+- **Node**: los `.mjs`, `.cjs`, `*.config.js` y el JavaScript de `scripts/` y `tests/` ven `process`, `Buffer` y el resto de variables globales de Node.
+- **Composables**: `rules-of-composables` (`error`) y `no-signal-literal`, `no-dynamic-class` y `no-unknown-theme-color` (`warn`). `rules-of-composables` no se aplica en `server/` ni en `tests/`.
+
+Cada regla se cambia o se apaga en `rules`: `defineEslint({ rules: { 'meeko/attributes-order': 'off' } })`.
+
 ## Ordenar con Perfectionist
 
-| `perfectionist` | Qué ordena, en orden natural y con nivel `warn`                         |
-| --------------- | ----------------------------------------------------------------------- |
-| Sin la opción   | Sólo los imports.                                                       |
-| `true`          | Casi todo: objetos, tipos, enums, `switch` y más; ni clases ni módulos. |
-| `false`         | Nada.                                                                   |
+| `perfectionist` | Qué ordena, en orden natural y con nivel `error`                                     |
+| --------------- | ------------------------------------------------------------------------------------ |
+| Sin la opción   | Imports, exports, objetos, interfaces, tipos de objeto, uniones e intersecciones.    |
+| `true`          | Además, arrays, `Set`, `Map`, enums, `switch` y declaraciones; ni clases ni módulos. |
+| `false`         | Nada.                                                                                |
 
-`--fix` con `true` puede cambiar el comportamiento del código que depende del orden de las claves: revisa el diff.
+En objetos, interfaces y tipos de objeto, `id` va primero y el resto en orden natural. Los objetos que se pasan directamente a una función `defineX` (`defineApiRoute`, `defineRpc`…) no se ordenan, porque TypeScript infiere sus genéricos según el orden de las claves.
+
+Sin la opción no se reordena ningún valor cuyo orden lea el código. `--fix` con `true` sí puede cambiar el comportamiento: revisa el diff.
 
 ## Desactivar una regla en la plantilla
 

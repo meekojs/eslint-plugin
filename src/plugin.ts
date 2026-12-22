@@ -21,6 +21,7 @@ import rulesOfComposables from './rules/rules-of-composables'
 import uiColorTokens from './rules/ui-color-tokens'
 import uiSpacingVar from './rules/ui-spacing-var'
 import scriptTypeImports from './script-type-imports'
+import { unusedVarsOptions } from './unused-vars'
 import { packageVersion } from './version'
 
 const componentTypeScript = {
@@ -29,6 +30,7 @@ const componentTypeScript = {
 }
 
 const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
+	configs: {},
 	meta: { name: '@meekojs/eslint-plugin', version: packageVersion },
 	// utils 8 retains ESLint 9 context types while supporting ESLint 10 at runtime.
 	rules: {
@@ -48,18 +50,12 @@ const plugin: ESLint.Plugin & { configs: Record<string, Linter.Config[]> } = {
 		'ui-color-tokens': uiColorTokens,
 		'ui-spacing-var': uiSpacingVar,
 	} as unknown as ESLint.Plugin['rules'],
-	configs: {},
 }
 
 plugin.configs.base = [
 	{
-		name: 'meeko/base',
 		files: ['**/*.meeko'],
-		plugins: { meeko: plugin },
 		languageOptions: {
-			// TypeScript-ESLint's AST is extended with scope-only template wrappers.
-			parser: parser as unknown as Linter.Parser,
-			parserOptions: { project: false, projectService: false },
 			globals: Object.fromEntries(
 				[
 					...macroNames,
@@ -72,28 +68,33 @@ plugin.configs.base = [
 					'MeekoSelect',
 				].map((name) => [name, 'readonly' as const]),
 			),
+			// TypeScript-ESLint's AST is extended with scope-only template wrappers.
+			parser: parser as unknown as Linter.Parser,
+			parserOptions: { project: false, projectService: false },
 		},
+		name: 'meeko/base',
+		plugins: { meeko: plugin },
 	},
 ]
 
 plugin.configs.composables = [
 	{
-		name: 'meeko/composables',
 		files: ['**/*.{js,mjs,cjs,ts,tsx,mts,cts,meeko}'],
+		name: 'meeko/composables',
 		plugins: { meeko: plugin },
-		rules: { 'meeko/rules-of-composables': 'error', 'meeko/no-signal-literal': 'warn' },
+		rules: { 'meeko/no-signal-literal': 'warn', 'meeko/rules-of-composables': 'error' },
 	},
 	{
-		name: 'meeko/composables-typescript',
 		files: ['**/*.{ts,tsx,mts,cts}'],
 		languageOptions: { parser: typescriptParser as unknown as Linter.Parser, parserOptions: { project: false, projectService: false } },
+		name: 'meeko/composables-typescript',
 	},
 ]
 
 plugin.configs.classes = [
 	{
-		name: 'meeko/classes',
 		files: ['**/*.{js,mjs,cjs,ts,tsx,mts,cts,meeko}'],
+		name: 'meeko/classes',
 		plugins: { meeko: plugin },
 		rules: { 'meeko/no-dynamic-class': 'warn', 'meeko/no-unknown-theme-color': 'warn' },
 	},
@@ -104,15 +105,22 @@ plugin.configs.recommended = [
 	...plugin.configs.composables,
 	...plugin.configs.classes,
 	{
-		name: 'meeko/recommended',
 		files: ['**/*.meeko'],
+		name: 'meeko/recommended',
 		plugins: { '@typescript-eslint': componentTypeScript as unknown as ESLint.Plugin },
 		rules: {
+			'@typescript-eslint/no-unused-vars': ['error', unusedVarsOptions],
+			// Every component is written the same way: these rules only move code, and `--fix` resolves them.
+			'meeko/attributes-order': 'error',
+			'meeko/button-has-type': 'error',
+			'meeko/html-self-closing': 'error',
+			'meeko/no-autofocus': 'warn',
+			'meeko/order-macros': 'error',
+			'meeko/order-sections': 'error',
+			'meeko/padding-line-between-macros': 'error',
+			'meeko/prefer-static-bindings': 'error',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
-			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-			'meeko/button-has-type': 'warn',
-			'meeko/no-autofocus': 'warn',
 		},
 	},
 ]

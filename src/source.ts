@@ -5,11 +5,11 @@ import { attributeValueStart, decodeTemplateText, isCustomElementTag, parseSfc, 
 import { parseForESLint } from '@typescript-eslint/parser'
 
 export interface Part {
-	start: number
 	end: number
 	from: number
-	to: number
 	source: boolean
+	start: number
+	to: number
 }
 
 /** Source-preserving snippets interleaved with scope-only scaffolding. Nothing is executed. */
@@ -40,7 +40,7 @@ export class Source {
 	synthetic(text: string, anchor = 0): void {
 		const start = this.code.length
 		this.code += text
-		this.parts.push({ start, end: this.code.length, from: anchor, to: anchor, source: false })
+		this.parts.push({ end: this.code.length, from: anchor, source: false, start, to: anchor })
 	}
 	copy(from: number, to: number, decode = false): void {
 		if (to <= from) return
@@ -52,7 +52,7 @@ export class Source {
 				const decoded = decodeTemplateText(match[0])
 				const start = this.code.length
 				this.code += decoded
-				this.parts.push({ start, end: this.code.length, from: from + match.index, to: from + match.index + match[0].length, source: true })
+				this.parts.push({ end: this.code.length, from: from + match.index, source: true, start, to: from + match.index + match[0].length })
 				cursor = match.index + match[0].length
 			}
 			this.copy(from + cursor, to)
@@ -60,7 +60,7 @@ export class Source {
 		}
 		const start = this.code.length
 		this.code += raw
-		this.parts.push({ start, end: this.code.length, from, to, source: true })
+		this.parts.push({ end: this.code.length, from, source: true, start, to })
 	}
 	attribute(attribute: TemplateAttribute): void {
 		const start = attributeValueStart(this.text, attribute)
@@ -219,7 +219,7 @@ export class Source {
  */
 export function relocate(error: object, index: number, lineNumber: number, column: number): SyntaxError {
 	const message = error instanceof Error ? error.message : String(error)
-	return Object.assign(new SyntaxError(message), { index, lineNumber, column, cause: error })
+	return Object.assign(new SyntaxError(message), { cause: error, column, index, lineNumber })
 }
 
 function bindingNames(node: TSESTree.Node): string[] {

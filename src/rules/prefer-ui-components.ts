@@ -30,28 +30,6 @@ function staticType(node: TemplateNode): string | undefined {
 }
 
 export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/eslint-plugin/tree/main/docs/rules/${name}.md`)({
-	name: 'prefer-ui-components',
-	meta: {
-		type: 'suggestion',
-		docs: { description: 'Avisa de los controles HTML escritos a mano donde hay un componente de @meekojs/ui.' },
-		schema: [
-			{
-				type: 'object',
-				properties: {
-					allow: {
-						type: 'array',
-						items: { type: 'string', enum: Object.keys(replacements) },
-						uniqueItems: true,
-					},
-				},
-				additionalProperties: false,
-			},
-		],
-		messages: {
-			prefer: 'Usa <{{component}}> de @meekojs/ui en lugar de <{{tag}}> escrito a mano.',
-		},
-	},
-	defaultOptions: [{ allow: [] as string[] }],
 	create(context, [{ allow = [] }]) {
 		return {
 			'Program:exit'() {
@@ -64,12 +42,34 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 					// A hidden input has no design: it only carries a value in a form.
 					if (type === 'hidden') return
 					context.report({
+						data: { component: (type && inputReplacements[type]) ?? replacements[tag], tag },
 						loc: context.sourceCode.getLocFromIndex(node.start + 1),
 						messageId: 'prefer',
-						data: { tag, component: (type && inputReplacements[type]) ?? replacements[tag] },
 					})
 				})
 			},
 		}
 	},
+	defaultOptions: [{ allow: [] as string[] }],
+	meta: {
+		docs: { description: 'Avisa de los controles HTML escritos a mano donde hay un componente de @meekojs/ui.' },
+		messages: {
+			prefer: 'Usa <{{component}}> de @meekojs/ui en lugar de <{{tag}}> escrito a mano.',
+		},
+		schema: [
+			{
+				additionalProperties: false,
+				properties: {
+					allow: {
+						items: { enum: Object.keys(replacements), type: 'string' },
+						type: 'array',
+						uniqueItems: true,
+					},
+				},
+				type: 'object',
+			},
+		],
+		type: 'suggestion',
+	},
+	name: 'prefer-ui-components',
 })

@@ -9,7 +9,8 @@ import vm from 'node:vm'
 
 import { defineEslint } from '../dist/index.js'
 
-const config = defineEslint({ perfectionist: true, unusedImports: true })
+// The section order belongs to meeko/order-sections: these tests check that import fixes leave each section in place.
+const config = defineEslint({ perfectionist: true, rules: { 'meeko/order-sections': 'off' } })
 function fix(source, filename = 'App.meeko', selected = config) {
 	const result = new Linter().verifyAndFix(source, selected, { filename })
 	assert.deepEqual(result.messages, [])
@@ -17,18 +18,20 @@ function fix(source, filename = 'App.meeko', selected = config) {
 	return result.output
 }
 
-test('unused-imports stays opt-in and plugin options/namespaces are validated', () => {
+test('unused-imports is on by default, false turns it off, and plugin options/namespaces are validated', () => {
 	const source = `import unused from 'unused';`
-	assert.equal(new Linter().verifyAndFix(source, defineEslint(), { filename: 'app.ts' }).output, source)
+	assert.equal(new Linter().verifyAndFix(source, defineEslint(), { filename: 'app.ts' }).output, '')
+	assert.equal(new Linter().verifyAndFix(source, defineEslint({ unusedImports: false }), { filename: 'app.ts' }).output, source)
 	assert.throws(() => defineEslint({ perfectionist: 'yes' }), /boolean/)
 	assert.throws(() => defineEslint({ unusedImports: 'yes' }), /boolean/)
 	assert.throws(() => defineEslint({ perfectionist: false, rules: { 'perfectionist/sort-imports': 'error' } }), /requires perfectionist/)
-	assert.throws(() => defineEslint({ rules: { 'unused-imports/no-unused-vars': 'error' } }), /requires unusedImports/)
+	assert.throws(() => defineEslint({ unusedImports: false, rules: { 'unused-imports/no-unused-vars': 'error' } }), /requires unusedImports/)
 	assert.throws(() => defineEslint({ perfectionist: true, rules: { 'perfectionist/unknown': 'error' } }), /unknown rule/)
 	assert.throws(() => defineEslint({ unusedImports: true, rules: { 'unused-imports/unknown': 'error' } }), /unknown rule/)
 	for (const name of ['no-unused-vars', '@typescript-eslint/no-unused-vars']) {
-		assert.throws(() => defineEslint({ unusedImports: true, rules: { [name]: 'warn' } }), /conflicts with unusedImports/)
-		assert.doesNotThrow(() => defineEslint({ unusedImports: true, rules: { [name]: 'off' } }))
+		assert.throws(() => defineEslint({ rules: { [name]: 'warn' } }), /conflicts with unusedImports/)
+		assert.doesNotThrow(() => defineEslint({ rules: { [name]: 'off' } }))
+		assert.doesNotThrow(() => defineEslint({ unusedImports: false, rules: { [name]: 'warn' } }))
 	}
 })
 
@@ -161,29 +164,29 @@ test('unused import option types track the reproducible public TS no-unused-vars
 	)
 })
 
-test('without the option, imports warn and autofix in natural ascending order', () => {
+test('without the option, imports and exports are errors that autofix in natural ascending order', () => {
 	const source = "import { item10, item2 } from './item10';\nimport item from './item2';\nexport { item, item2, item10 };"
 	const selected = defineEslint()
 	const preset = selected.find(({ name }) => name === 'meeko/perfectionist')
-	assert.deepEqual(preset.settings.perfectionist, { type: 'natural', order: 'asc' })
+	assert.deepEqual(preset.settings.perfectionist, { order: 'asc', type: 'natural' })
 	for (const filename of ['app.js', 'app.ts', 'App.meeko']) {
 		const wrap = (code) => (filename.endsWith('.meeko') ? `<script server lang="ts">${code}</script><template></template>` : code)
 		const diagnostics = new Linter().verify(wrap(source), selected, { filename })
 		assert.deepEqual(diagnostics.map(({ ruleId, severity }) => [ruleId, severity]).sort(), [
-			['perfectionist/sort-imports', 1],
-			['perfectionist/sort-named-imports', 1],
+			['perfectionist/sort-imports', 2],
+			['perfectionist/sort-named-imports', 2],
 		])
 		const output = fix(wrap(source), filename, selected)
 		assert.ok(output.indexOf("from './item2'") < output.indexOf("from './item10'"))
 		assert.match(output, /import \{ item2, item10 \}/)
 		assert.deepEqual(new Linter().verify(wrap(source), defineEslint({ perfectionist: false }), { filename }), [])
 		for (const overrides of [
-			defineEslint({ rules: { 'perfectionist/sort-imports': 'error', 'perfectionist/sort-named-imports': 'error' } }),
-			defineEslint({}, { rules: { 'perfectionist/sort-imports': 'error', 'perfectionist/sort-named-imports': 'error' } }),
+			defineEslint({ rules: { 'perfectionist/sort-imports': 'warn', 'perfectionist/sort-named-imports': 'warn' } }),
+			defineEslint({}, { rules: { 'perfectionist/sort-imports': 'warn', 'perfectionist/sort-named-imports': 'warn' } }),
 		]) {
-			const errors = new Linter().verify(wrap(source), overrides, { filename })
-			assert.equal(errors.length, 2)
-			assert.ok(errors.every(({ severity }) => severity === 2))
+			const warnings = new Linter().verify(wrap(source), overrides, { filename })
+			assert.equal(warnings.length, 2)
+			assert.ok(warnings.every(({ severity }) => severity === 1))
 		}
 	}
 	assert.equal(
@@ -193,7 +196,21 @@ test('without the option, imports warn and autofix in natural ascending order', 
 })
 
 const excludedRules = ['perfectionist/sort-classes', 'perfectionist/sort-modules']
-const importRules = ['perfectionist/sort-imports', 'perfectionist/sort-named-imports']
+/** What can be sorted without changing what the code does: names and types, never values. */
+const safeRules = [
+	'perfectionist/sort-export-attributes',
+	'perfectionist/sort-exports',
+	'perfectionist/sort-heritage-clauses',
+	'perfectionist/sort-import-attributes',
+	'perfectionist/sort-imports',
+	'perfectionist/sort-interfaces',
+	'perfectionist/sort-intersection-types',
+	'perfectionist/sort-named-exports',
+	'perfectionist/sort-named-imports',
+	'perfectionist/sort-object-types',
+	'perfectionist/sort-objects',
+	'perfectionist/sort-union-types',
+]
 const presetRules = Object.keys(perfectionist.configs['recommended-natural'].rules)
 	.filter((name) => !excludedRules.includes(name))
 	.sort()
@@ -235,34 +252,51 @@ const fired = (source, filename, selected = allRules) => {
 	return [...new Set(messages.filter(({ ruleId }) => ruleId?.startsWith('perfectionist/')).map(({ ruleId }) => ruleId))].sort()
 }
 
-test('without the option only the two import rules are active, in natural order and at warn level', () => {
+test('without the option only the safe rules are active, as errors in natural order', () => {
 	for (const selected of [defineEslint(), defineEslint({ perfectionist: undefined })]) {
 		const rules = presetOf(selected)
-		assert.deepEqual(Object.keys(rules).sort(), importRules)
+		assert.deepEqual(Object.keys(rules).sort(), safeRules)
 		for (const [name, entry] of Object.entries(rules)) {
-			assert.equal(entry[0], 'warn', name)
-			assert.equal(entry[1].type, 'natural', name)
-			assert.equal(entry[1].order, 'asc', name)
+			assert.equal(entry[0], 'error', name)
+			const options = entry.at(-1)
+			assert.equal(options.type, 'natural', name)
+			assert.equal(options.order, 'asc', name)
 		}
 		assert.equal(rules['perfectionist/sort-imports'][1].sortSideEffects, false)
 		assert.equal(rules['perfectionist/sort-imports'][1].useExperimentalDependencyDetection, false)
-		assert.deepEqual(selected.find(({ name }) => name === 'meeko/perfectionist').settings.perfectionist, { type: 'natural', order: 'asc' })
+		assert.deepEqual(selected.find(({ name }) => name === 'meeko/perfectionist').settings.perfectionist, { order: 'asc', type: 'natural' })
 	}
-	assert.deepEqual(fired(everyRule, 'app.ts', defineEslint()), importRules)
-	assert.deepEqual(fired(`<script lang="ts">\n${everyRule}</script>\n<template>{1}</template>`, 'App.meeko', defineEslint()), importRules)
-	const server = everyRule.replace(/^export \{ .* from .*\n/gm, '')
-	assert.deepEqual(fired(`<script server lang="ts">\n${server}</script>\n<template>{JSON.stringify({ z: 1, a: 2 })}</template>`, 'App.meeko', defineEslint()), importRules)
+	assert.deepEqual(fired(everyRule, 'app.ts', defineEslint()), safeRules)
+	assert.deepEqual(fired(`<script lang="ts">\n${everyRule}</script>\n<template>{1}</template>`, 'App.meeko', defineEslint()), safeRules)
 })
 
-test('true activates the natural preset at warn level without sort-classes or sort-modules, and false activates nothing', () => {
+test('objects, interfaces and object types put id first; an object passed to defineX keeps its order', () => {
+	const source = `export const user = { name: 'x', id: 1, address: { zip: 1, id: 2 } }
+export const route = defineApiRoute({ schema: {}, handler: () => 1 })
+export interface User { name: string; id: number; age: number }
+export type Row = { z: 1; id: 2 }
+`
+	const output = new Linter().verifyAndFix(source, defineEslint(), { filename: 'app.ts' }).output
+	assert.match(output, /\{ id: 1, address: \{ id: 2, zip: 1 \}, name: 'x' \}/)
+	assert.match(output, /defineApiRoute\(\{ schema: \{\}, handler: \(\) => 1 \}\)/)
+	assert.match(output, /interface User \{ id: number; age: number; name: string;? \}/)
+	assert.match(output, /type Row = \{ id: 2; z: 1;? \}/)
+})
+
+test('without the option, values whose order the code reads stay as written', () => {
+	const source = "export const list = ['z', 'a']\nexport const set = new Set(['z', 'a'])\nexport const map = new Map([['z', 1], ['a', 2]])\nexport enum E { Z, A }\nexport let zz = 1, aa = 2\n"
+	assert.deepEqual(fired(source, 'app.ts', defineEslint()), [])
+})
+
+test('true activates the natural preset as errors without sort-classes or sort-modules, and false activates nothing', () => {
 	const rules = presetOf(allRules)
 	assert.deepEqual(Object.keys(rules).sort(), presetRules)
 	assert.equal(presetRules.length, Object.keys(perfectionist.configs['recommended-natural'].rules).length - 2)
 	for (const name of excludedRules) assert.equal(rules[name], undefined, name)
 	for (const [name, entry] of Object.entries(rules)) {
-		assert.equal(entry[0], 'warn', name)
-		assert.equal(entry[1].type, 'natural', name)
-		assert.equal(entry[1].order, 'asc', name)
+		assert.equal(entry[0], 'error', name)
+		assert.equal(entry.at(-1).type, 'natural', name)
+		assert.equal(entry.at(-1).order, 'asc', name)
 	}
 	assert.equal(rules['perfectionist/sort-imports'][1].sortSideEffects, false)
 	assert.equal(rules['perfectionist/sort-imports'][1].useExperimentalDependencyDetection, false)
@@ -292,7 +326,7 @@ test('options.rules and overrides turn one rule off or replace its options, and 
 	const left = ['perfectionist/sort-sets']
 	assert.deepEqual(fired(source, 'app.ts', defineEslint({ perfectionist: true, rules: { 'perfectionist/sort-objects': 'off' } })), left)
 	assert.deepEqual(fired(source, 'app.ts', defineEslint({ perfectionist: true }, { files: ['**/*.ts'], rules: { 'perfectionist/sort-objects': 'off' } })), left)
-	const descending = defineEslint({ perfectionist: true, rules: { 'perfectionist/sort-objects': ['warn', { type: 'natural', order: 'desc' }] } })
+	const descending = defineEslint({ perfectionist: true, rules: { 'perfectionist/sort-objects': ['warn', { order: 'desc', type: 'natural' }] } })
 	assert.deepEqual(fired('export const value = { a: 1, z: 2 }', 'app.ts', descending), ['perfectionist/sort-objects'])
 	assert.deepEqual(fired('export const value = { z: 1, a: 2 }', 'app.ts', descending), [])
 	const strict = new Linter().verify(source, defineEslint({ perfectionist: true, rules: { 'perfectionist/sort-objects': 'error' } }), { filename: 'app.ts' })
@@ -379,18 +413,19 @@ test('a fix of a component changes the rendered order where the template depends
 	assert.match(output('<script server lang="ts">\nexport const data = { z: 1, a: 2 }\n</script>\n<template><p each:of="Object.keys(data)" each:as="k" each:key="k">{k}</p></template>'), /\{ a: 2, z: 1 \}/)
 	assert.match(output(`<template><p each:of="Object.keys({ z: 1, a: 2 })" each:as="k" each:key="k">{k}</p></template>`), /Object\.keys\(\{ a: 2, z: 1 \}\)/)
 	const attributes = '<template><div title="x" id="y" data-z="1" data-a="2"></div></template>'
-	assert.equal(output(attributes), attributes, 'attributes belong to meeko/attributes-order')
+	const sortOnly = defineEslint({ perfectionist: true, rules: { 'meeko/attributes-order': 'off', 'meeko/html-self-closing': 'off' } })
+	assert.equal(new Linter().verifyAndFix(attributes, sortOnly, { filename: 'App.meeko' }).output, attributes, 'attributes belong to meeko/attributes-order')
 })
 
 /** Valid code that sort-modules and sort-classes used to break, with the value it computes. */
 const brokenByTheirFix = {
-	'perfectionist/sort-modules': { source: 'class Z { static make() { return 1 } }\nfunction getZ() { return Z }\nclass A { static v = getZ().make() }\nglobalThis.result = A.v\n', result: 1 },
-	'perfectionist/sort-classes': { source: 'class K { z = 1; a = this.calc(); calc() { return this.z + 1 } }\nglobalThis.result = new K().a\n', result: 2 },
+	'perfectionist/sort-classes': { result: 2, source: 'class K { z = 1; a = this.calc(); calc() { return this.z + 1 } }\nglobalThis.result = new K().a\n' },
+	'perfectionist/sort-modules': { result: 1, source: 'class Z { static make() { return 1 } }\nfunction getZ() { return Z }\nclass A { static v = getZ().make() }\nglobalThis.result = A.v\n' },
 }
 const evaluate = (code) => vm.runInNewContext(`${code};globalThis.result`)
 
 test('--fix with true leaves the code that sort-modules and sort-classes break untouched', () => {
-	for (const { source, result } of Object.values(brokenByTheirFix)) {
+	for (const { result, source } of Object.values(brokenByTheirFix)) {
 		assert.equal(evaluate(source), result)
 		assert.deepEqual(fired(source, 'app.ts'), [])
 		assert.equal(new Linter().verifyAndFix(source, allRules, { filename: 'app.ts' }).output, source)
@@ -400,7 +435,7 @@ test('--fix with true leaves the code that sort-modules and sort-classes break u
 })
 
 test('sort-modules and sort-classes can be enabled by hand, in natural order, and their fix breaks that code', () => {
-	const source = { 'perfectionist/sort-modules': 'class Item10 {}\nclass Item2 {}\nexport { Item10, Item2 }\n', 'perfectionist/sort-classes': 'export class K { item10 = 1; item2 = 2 }\n' }
+	const source = { 'perfectionist/sort-classes': 'export class K { item10 = 1; item2 = 2 }\n', 'perfectionist/sort-modules': 'class Item10 {}\nclass Item2 {}\nexport { Item10, Item2 }\n' }
 	for (const [name, broken] of Object.entries(brokenByTheirFix)) {
 		for (const selected of [defineEslint({ perfectionist: true, rules: { [name]: 'warn' } }), defineEslint({ rules: { [name]: 'warn' } }), defineEslint({ perfectionist: true }, { files: ['**/*.ts'], rules: { [name]: 'warn' } })]) {
 			assert.ok(fired(source[name], 'app.ts', selected).includes(name), name)

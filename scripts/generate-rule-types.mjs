@@ -69,7 +69,7 @@ function convert(schema, root, name) {
 export function generatedTypes() {
 	const rules = entries.map(([name, rule]) => {
 		const schema = rule.meta.schema
-		const root = Array.isArray(schema) ? { type: 'array', items: schema } : schema
+		const root = Array.isArray(schema) ? { items: schema, type: 'array' } : schema
 		const options = convert(root, root, name)
 		return `  ${JSON.stringify(`@typescript-eslint/${name}`)}: Linter.RuleEntry<${options}>;`
 	})
