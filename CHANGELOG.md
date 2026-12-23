@@ -1,5 +1,9 @@
 # Cambios de ESLint para Meeko
 
+## Sin publicar
+
+- `typescript-eslint` sube de 8.72.2 a 8.76.0. Trae `minimatch` 11, sin los avisos de seguridad de la 10 ([meeko#760](https://github.com/meekojs/meeko/issues/760)).
+
 ## 2.0.0 — 2026-12-22
 
 ### Los valores por defecto que repetían los proyectos
