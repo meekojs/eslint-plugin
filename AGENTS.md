@@ -31,3 +31,5 @@ Añade una regresión por comportamiento. Ejecuta sólo las pruebas afectadas po
 ## Commits
 
 Conventional Commits en español e imperativo (`fix(rules): corrige el orden de atributos`). Un commit por tarea. Cada tarea termina con su PR fusionada en `main`: sube la rama, abre la PR sin pedir permiso y fusiónala tú con un merge cuando no tenga conflictos y todos los checks estén en verde sobre su último commit. Deja abierta la que sea de otra persona o Diego haya pedido revisar. No crees etiquetas de publicación sin autorización de Diego.
+
+Las reglas del repositorio exigen en `main` el check `Verificar` (si cambias su nombre en `ci.yml`, cámbialo también en la regla) y sólo dejan crear etiquetas `v*` a un administrador.
