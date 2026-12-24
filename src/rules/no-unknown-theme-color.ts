@@ -55,7 +55,7 @@ function toneFix(status: string, prefix: string, suffix: string | undefined): st
 	else if (/^(?:[1-9]|1[0-2])$/u.test(suffix)) utility = `${prefix}-tone-${suffix}`
 	else if (Object.hasOwn(suffixStep, suffix)) utility = `${prefix}-tone-${suffixStep[suffix]}`
 	else return undefined
-	return `añade \`tone-${color}\` al elemento y usa \`${utility}\``
+	return `añade \`ui-tone-${color}\` al elemento y usa \`${utility}\``
 }
 
 /** Qué escribir en lugar del color `name` que el tema no declara, o `undefined` si no hay una sustitución clara. */

@@ -111,8 +111,8 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 		docs: { description: 'Protege el sistema de color contextual de @meekojs/ui en las clases de recetas y plantillas.' },
 		fixable: 'code',
 		messages: {
-			literal: '`{{token}}` es un color literal: usa un token del contexto (`ui-*`), un tono (`tone-*`) o una variable `--ui-*`.',
-			palette: '`{{token}}` pinta con un paso de la paleta: añade `tone-{{color}}` al elemento y usa {{replacement}}, o los colores `ui-accent-*` del contexto.',
+			literal: '`{{token}}` es un color literal: usa un token del contexto (`ui-*`), un tono (`ui-tone-*`) o una variable `--ui-*`.',
+			palette: '`{{token}}` pinta con un paso de la paleta: añade `ui-tone-{{color}}` al elemento y usa {{replacement}}, o los colores `ui-accent-*` del contexto.',
 			removed: '`{{token}}` ya no existe en el sistema de color: usa {{replacement}}.',
 		},
 		schema: [

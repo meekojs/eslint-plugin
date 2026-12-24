@@ -15,7 +15,7 @@ const tester = new RuleTester({ languageOptions: { ecmaVersion: 'latest', source
 const meeko = { parser }
 const unknown = (token, name) => ({ data: { name, token }, messageId: 'unknown' })
 const replace = (token, name, replacement) => ({ data: { name, replacement, token }, messageId: 'replace' })
-const tone = (status, utility) => `añade \`tone-${status}\` al elemento y usa \`${utility}\``
+const tone = (status, utility) => `añade \`ui-tone-${status}\` al elemento y usa \`${utility}\``
 
 tester.run('no-unknown-theme-color', plugin.rules['no-unknown-theme-color'], {
 	invalid: [
@@ -112,7 +112,7 @@ tester.run('no-unknown-theme-color', plugin.rules['no-unknown-theme-color'], {
 		{ code: "export const a = 'text-tone-11 bg-tone-9 bg-tone-a3 text-tone-contrast hover:bg-tone-10'", options: [theme] },
 		{ code: "export const a = 'hover:bg-ui-hover dark:text-ui-muted bg-ui-accent/50 data-[x=1]:text-tone-9 not-disabled:hover:!text-ui-foreground -mx-1'", name: 'variants, opacity and `!` do not hide a real color', options: [theme] },
 		{ code: "export const a = 'text-success bg-danger-9 text-info-11 text-warning-contrast border-success-7/50'", name: 'the status colors of the theme', options: [theme] },
-		{ code: "export const a = 'tone-success ui-surface-neutral ui-panel text-sm text-red-500 bg-white border-2 text-center text-ui top-ui-bar'", name: 'classes that are not colors of the theme are not read', options: [theme] },
+		{ code: "export const a = 'ui-tone-success ui-surface-neutral ui-panel text-sm text-red-500 bg-white border-2 text-center text-ui top-ui-bar'", name: 'classes that are not colors of the theme are not read', options: [theme] },
 		{ code: "export const a = 'bg-(--ui-surface) text-[var(--ui-ghost)] [&_.text-ui-success]:flex group-[.bg-ui-ghost]:flex'", name: 'arbitrary values and variants are selectors, not utilities', options: [theme] },
 		{ code: 'export const a = `bg-ui-${name} text-${x}-ghost ${y} text-ui-foreground`', name: 'a fragment next to an interpolation is not a class', options: [theme] },
 		{ code: "import 'text-ui-ghost'; export const a = 1", options: [theme] },
