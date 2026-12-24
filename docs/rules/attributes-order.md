@@ -50,7 +50,7 @@ Correcto:
 | ------------- | -------------------------------------------------------------------------------------------- |
 | `ref`         | `ref:nombre`                                                                                 |
 | `list`        | `each:of`, `each:as`, `each:index`, `each:key`, en ese orden                                 |
-| `conditional` | `if:when`                                                                                    |
+| `conditional` | `if`, `else-if` y `else`; también `if:when`, el alias obsoleto de `if`                       |
 | `definition`  | `is` de `<component>`                                                                        |
 | `attributes`  | Todos los atributos planos: `id`, `name`, `type`, `class`, `style`, `aria-*`, `data-*`, etc. |
 | `model`       | `model`, `model:prop`                                                                        |
