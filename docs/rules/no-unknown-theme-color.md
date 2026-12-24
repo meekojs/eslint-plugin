@@ -20,13 +20,13 @@ El mensaje nombra la forma correcta cuando la hay:
 
 | Escrito                                                     | Mensaje                                                        |
 | ----------------------------------------------------------- | -------------------------------------------------------------- |
-| `text-ui-success`, `text-success-text`, `text-tone-success` | añade `tone-success` al elemento y usa `text-tone-11`          |
-| `bg-ui-success`, `bg-ui-danger-soft`                        | `tone-success bg-tone-9`, `tone-danger bg-tone-3`              |
-| `border-ui-danger`                                          | `tone-danger border-tone-7`                                    |
+| `text-ui-success`, `text-success-text`, `text-tone-success` | añade `ui-tone-success` al elemento y usa `text-tone-11`       |
+| `bg-ui-success`, `bg-ui-danger-soft`                        | `ui-tone-success bg-tone-9`, `ui-tone-danger bg-tone-3`        |
+| `border-ui-danger`                                          | `ui-tone-danger border-tone-7`                                 |
 | `text-ui-text`, `bg-ui-bg`, `text-ui-text-muted`            | `text-ui-foreground`, `bg-ui-surface`, `text-ui-muted`         |
 | `bg-ui-surface-neutral`                                     | la clase `ui-surface-neutral` en el elemento y `bg-ui-surface` |
 
-Un estado se pinta con un tono: la clase `tone-success` en el elemento declara su escala y las utilidades `bg-tone-9`, `text-tone-11` o `border-tone-7` la leen, de modo que el color cambia con la superficie y con el tema oscuro. `ui-*` son los colores que declara la superficie más cercana, y no hay uno por estado. Los nombres que no tienen una sustitución clara se avisan sin sugerencia.
+Un estado se pinta con un tono: la clase `ui-tone-success` en el elemento (`tone-success` hasta `@meekojs/ui` 2.x) declara su escala y las utilidades `bg-tone-9`, `text-tone-11` o `border-tone-7` la leen, de modo que el color cambia con la superficie y con el tema oscuro. `ui-*` son los colores que declara la superficie más cercana, y no hay uno por estado. Los nombres que no tienen una sustitución clara se avisan sin sugerencia.
 
 Incorrecto:
 
@@ -38,8 +38,8 @@ Incorrecto:
 Correcto:
 
 ```html
-<p class="tone-success text-tone-11">Guardado</p>
-<UIBadge bind:class="ok ? 'tone-success bg-tone-9' : 'tone-danger bg-tone-9'" />
+<p class="ui-tone-success text-tone-11">Guardado</p>
+<UIBadge bind:class="ok ? 'ui-tone-success bg-tone-9' : 'ui-tone-danger bg-tone-9'" />
 ```
 
 No tiene autofix: la clase del tono va en el elemento, y su sitio depende de la plantilla.

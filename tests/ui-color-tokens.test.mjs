@@ -142,7 +142,7 @@ tester.run('ui-color-tokens', plugin.rules['ui-color-tokens'], {
 	],
 	valid: [
 		{ code: "export const base = 'bg-ui-surface text-ui-foreground border-ui-border not-disabled:hover:bg-ui-hover'" },
-		{ code: "export const tone = 'tone-danger bg-tone-9 text-tone-contrast hover:bg-tone-10/50'" },
+		{ code: "export const tone = 'ui-tone-danger bg-tone-9 text-tone-contrast hover:bg-tone-10/50'" },
 		{ code: "export const sizes = 'text-sm border-2 border-t bg-transparent text-current border-surface-contrast bg-primary text-text-sm'" },
 		{ code: "export const arbitrary = 'bg-[length:10px] bg-[url(/a.png)] text-[1rem] border-[3px] bg-(color:--ui-surface)'" },
 		{ code: "import 'bg-surface'; export const value = 'text'" },
