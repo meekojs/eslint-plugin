@@ -48,18 +48,18 @@
 	},
 	"dependencies": {
 		"@eslint/js": "10.0.1",
-		"@typescript-eslint/eslint-plugin": "8.76.0",
-		"@typescript-eslint/parser": "8.76.0",
-		"@typescript-eslint/utils": "8.76.0",
-		"eslint-plugin-perfectionist": "5.13.0",
-		"eslint-plugin-unused-imports": "4.4.1",
 		"typescript": "npm:@typescript/typescript6@6.0.2"
 	},
 	"devDependencies": {
 		"@meekojs/meeko": "^2.8.0",
 		"@meekojs/prettier-plugin": "^1.18.0",
 		"@types/node": "^24.19.2",
+		"@typescript-eslint/eslint-plugin": "8.76.0",
+		"@typescript-eslint/parser": "8.76.0",
+		"@typescript-eslint/utils": "8.76.0",
 		"eslint": "10.15.0",
+		"eslint-plugin-perfectionist": "5.13.0",
+		"eslint-plugin-unused-imports": "4.4.1",
 		"globals": "17.14.0",
 		"jiti": "2.7.0",
 		"prettier": "^3.10.1",

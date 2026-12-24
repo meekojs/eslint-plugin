@@ -32,6 +32,12 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: node --test tests/*.test.mjs
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.5.0'
+      # npm y Bun elevan paquetes que pnpm aísla: sólo así se ve si algo carga el TypeScript 7 del proyecto.
+      - name: Probar el paquete instalado con npm y Bun junto a TypeScript 7
+        run: node scripts/check-install.mjs
       # La versión mínima de `peerDependencies`. Va en este job, y no en uno aparte, porque es el que exigen las reglas de main.
       - name: Repetir con Meeko 1.17, la mínima admitida
         run: |

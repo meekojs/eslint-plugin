@@ -1,4 +1,4 @@
-import type { TSESTree } from '@typescript-eslint/utils'
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils'
 
 import { parseSfc } from '@meekojs/meeko/eslint'
 import typescript from '@typescript-eslint/eslint-plugin'
@@ -6,7 +6,7 @@ import typescript from '@typescript-eslint/eslint-plugin'
 const original = typescript.rules['consistent-type-imports']
 
 /** The upstream rule groups imports by module source; an SFC contains two separate modules. */
-export default {
+const rule: TSESLint.RuleModule<string, unknown[]> = {
 	...original,
 	create(context) {
 		const component = original.create(context)
@@ -27,4 +27,6 @@ export default {
 			]),
 		)
 	},
-} satisfies typeof original
+}
+
+export default rule
