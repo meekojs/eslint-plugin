@@ -56,8 +56,8 @@
 		"typescript": "npm:@typescript/typescript6@6.0.2"
 	},
 	"devDependencies": {
-		"@meekojs/meeko": "^1.17.0",
-		"@meekojs/prettier-plugin": "^1.15.0",
+		"@meekojs/meeko": "^2.8.0",
+		"@meekojs/prettier-plugin": "^1.18.0",
 		"@types/node": "^24.19.2",
 		"eslint": "10.15.0",
 		"globals": "17.14.0",

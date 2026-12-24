@@ -32,6 +32,13 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: node --test tests/*.test.mjs
+      # La versión mínima de `peerDependencies`. Va en este job, y no en uno aparte, porque es el que exigen las reglas de main.
+      - name: Repetir con Meeko 1.17, la mínima admitida
+        run: |
+          pnpm add --save-dev @meekojs/meeko@1.17.0
+          pnpm run build
+          pnpm run check
+          node --test tests/*.test.mjs
 
   # Informativo: prueba el plugin contra el núcleo de la rama principal de Meeko, empaquetado como lo publicaría npm.
   # Un fallo aquí avisa de que el núcleo de main cambió algo de `@meekojs/meeko/eslint` que el plugin aún no admite; no bloquea.
