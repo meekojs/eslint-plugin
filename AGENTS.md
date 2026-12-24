@@ -14,6 +14,7 @@ Requiere Node.js 24+ y pnpm 12.14.0.
 
 - `pnpm install`, `pnpm build` (tsdown, `dist/`), `pnpm check` (tipos con `tsc6`), `pnpm lint`, `pnpm format:check`.
 - `pnpm test` construye y ejecuta `node --test tests/*.test.mjs`; una sola prueba: `node --test tests/<archivo>.test.mjs` (necesita `dist/`).
+- `node scripts/check-install.mjs` instala el paquete con npm y Bun junto a TypeScript 7 y ejecuta ESLint (usa la red y reconstruye `dist/`: no lo lances a la vez que las pruebas).
 - El lint usa el `dist/` de este mismo paquete: construye antes de `pnpm lint`.
 
 ## Estilo
@@ -22,7 +23,7 @@ TypeScript con identificadores en inglés y JSDoc público en español. Prettier
 
 ## Dependencias
 
-Versiones fijas o rangos en `package.json` (sin catálogo). `@meekojs/meeko` es peer (`>=1.17 <3`) y devDependency para las pruebas. Al cambiar la API de parseo del núcleo, coordina la versión mínima del peer.
+Versiones fijas o rangos en `package.json` (sin catálogo). `typescript-eslint`, Perfectionist y `unused-imports` son devDependencies a propósito: se empaquetan en `dist/` para que no carguen el TypeScript del proyecto. Lo que quede en `dependencies` no se empaqueta. `@meekojs/meeko` es peer (`>=1.17 <3`) y devDependency para las pruebas. Al cambiar la API de parseo del núcleo, coordina la versión mínima del peer.
 
 ## Pruebas
 

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- ESLint vuelve a cargar en los proyectos con TypeScript 7 instalados con Bun o npm, que fallaban con `Cannot read properties of undefined (reading 'Intrinsic')`. `typescript-eslint`, Perfectionist y `unused-imports` van ahora dentro del paquete y usan siempre su TypeScript 6; sus licencias están en `dist/THIRD_PARTY_LICENSES.md` ([meeko#848](https://github.com/meekojs/meeko/issues/848)).
 - `meeko/no-unknown-theme-color` y `meeko/ui-color-tokens` recomiendan `ui-tone-*`, el nombre de las clases de tono desde `@meekojs/ui` 3.0. Las utilidades (`bg-tone-9`) no cambian ([meeko#812](https://github.com/meekojs/meeko/issues/812)).
 - `typescript-eslint` sube de 8.72.2 a 8.76.0. Trae `minimatch` 11, sin los avisos de seguridad de la 10 ([meeko#760](https://github.com/meekojs/meeko/issues/760)).
 
