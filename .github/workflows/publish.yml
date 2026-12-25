@@ -94,4 +94,13 @@ jobs:
         with:
           name: eslint-tarball
           path: ${{ runner.temp }}/tarball
-      - run: npm publish "$RUNNER_TEMP"/tarball/*.tgz --access public --dry-run
+      # Una versión ya publicada no es un fallo de la cadena: npm la rechaza al final, con el tarball ya comprobado.
+      # Cualquier otro error sigue en rojo.
+      - name: Ensayar con npm publish --dry-run
+        shell: bash
+        run: |
+          npm install --global npm@11.19.0
+          if ! npm publish "$RUNNER_TEMP"/tarball/*.tgz --access public --dry-run 2>&1 | tee "$RUNNER_TEMP/publish.log"; then
+            grep -q 'You cannot publish over the previously published versions' "$RUNNER_TEMP/publish.log" || exit 1
+            echo '::notice::La versión de package.json ya está en npm: el ensayo termina aquí.'
+          fi
