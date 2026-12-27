@@ -42,6 +42,17 @@ test('unused-imports reports each unused binding once and accepts underscore loc
 	assert.equal(fix(`import unused from 'unused';`, 'app.js', defineEslint({ typescript: false, meeko: false, unusedImports: true })), '')
 })
 
+test('without unused-imports, the unused variable rules keep accepting underscore names and rest siblings', () => {
+	const withoutPlugin = defineEslint({ unusedImports: false })
+	const source = 'export function rest({ column: _column, line: _line, ...others }, _event) {\n\treturn others\n}\n'
+	for (const [filename, code] of [
+		['app.js', source],
+		['app.ts', source.replace('_event', '_event: unknown').replace('others }', 'others }: Record<string, unknown>')],
+		['App.meeko', '<script lang="ts">const _unused = 1</script><template>{1}</template>'],
+	])
+		assert.deepEqual(new Linter().verify(code, withoutPlugin, { filename }), [], filename)
+})
+
 test('template-only, component-only, type-only and generic-constraint imports survive cleanup', () => {
 	const source = `<script lang="ts" generic="T extends Entity">
 import type {Entity} from './types.js';

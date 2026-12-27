@@ -14,7 +14,7 @@ const installers = {
 }
 const files = {
 	'App.meeko': `<script lang="ts">\nimport unused from 'unused'\n\nconst label: string = 'Save'\n</script>\n\n<template>\n\t<button>{label}</button>\n</template>\n`,
-	'app.ts': `import unused from 'unused'\n\nexport const total: number = 1\n`,
+	'app.ts': `import unused from 'unused'\n\nexport const total: number = 1\n\nexport type Send = (uri: string) => void\n`,
 	'eslint.config.ts': `import { defineEslint } from '@meekojs/eslint-plugin'\n\nexport default defineEslint({ perfectionist: true })\n`,
 }
 

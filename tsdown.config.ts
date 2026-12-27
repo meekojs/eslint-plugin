@@ -31,6 +31,26 @@ function thirdPartyLicenses(): Rolldown.Plugin {
 	}
 }
 
+const unusedImportsModule = /[\\/]eslint-plugin-unused-imports[\\/]dist[\\/]index\.m?js$/
+const typescriptRequire = 'require2("@typescript-eslint/eslint-plugin")'
+
+/**
+ * `eslint-plugin-unused-imports` looks for typescript-eslint with `require` when it loads. A project does not have it,
+ * because it is bundled, and the plugin would silently use the rule of ESLint, which reports the parameter names of types.
+ */
+function bundledUnusedVarsRule(): Rolldown.Plugin {
+	return {
+		name: 'bundled-unused-vars-rule',
+		transform: {
+			filter: { id: unusedImportsModule },
+			handler(code) {
+				if (!code.includes(typescriptRequire)) throw new Error(`eslint-plugin-unused-imports no longer calls ${typescriptRequire}: check how it finds the rule of typescript-eslint.`)
+				return `import typescriptPlugin from '@typescript-eslint/eslint-plugin'\n${code.replace(typescriptRequire, 'typescriptPlugin')}`
+			},
+		},
+	}
+}
+
 // Builds the package of the working directory: one ESM entry per source module, with its declarations.
 // The `typescript` dependency of this package is TypeScript 6 (`npm:@typescript/typescript6`), whose JavaScript
 // API tsdown uses to emit the declarations.
@@ -51,7 +71,7 @@ export default defineConfig({
 		neverBundle: [/^@typescript\/native(?:\/|$)/, /^tsrs(?:\/|$)/],
 		onlyBundle: false,
 	},
-	plugins: [thirdPartyLicenses()],
+	plugins: [bundledUnusedVarsRule(), thirdPartyLicenses()],
 	// Plugin and parser `meta.version` follow the published version (`src/version.ts`).
 	define: { __PACKAGE_VERSION__: JSON.stringify(version) },
 })

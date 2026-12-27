@@ -16,7 +16,7 @@ import type { SectionName } from './rules/order-sections'
 import type { UiColorTokensOptions } from './rules/ui-color-tokens'
 import type { TypeScriptRules } from './typescript-rules.generated'
 
-import { nodeFiles, nodeGlobals } from './node-globals'
+import { commonjsFiles, commonjsGlobals, nodeFiles, nodeGlobals } from './node-globals'
 import plugin from './plugin'
 import { unusedVarsOptions } from './unused-vars'
 
@@ -81,7 +81,8 @@ export interface DefineEslintOptions {
 	typescript?: boolean
 	/**
 	 * Borra con `--fix` los imports sin usar y avisa una sola vez del resto de variables sin usar, salvo las que
-	 * empiezan por `_`. Por defecto `true`; con `false` avisan `no-unused-vars` y `@typescript-eslint/no-unused-vars`.
+	 * empiezan por `_`. Por defecto `true`; con `false` avisan, con las mismas excepciones, `no-unused-vars` y
+	 * `@typescript-eslint/no-unused-vars`, que no borran nada.
 	 */
 	unusedImports?: boolean
 }
@@ -166,7 +167,10 @@ export function defineEslint<const Rules extends DefineEslintRules = DefineEslin
 		// `let child` declared before the cleanup that reads it and assigned later: a const would throw in the TDZ.
 		rules: { 'prefer-const': ['error', { ignoreReadBeforeAssign: true }] },
 	})
-	if (javascript) config.push({ files: nodeFiles, languageOptions: { globals: nodeGlobals }, name: 'meeko/node' })
+	if (javascript) {
+		config.push({ files: nodeFiles, languageOptions: { globals: nodeGlobals }, name: 'meeko/node' })
+		config.push({ files: commonjsFiles, languageOptions: { globals: commonjsGlobals }, name: 'meeko/commonjs' })
+	}
 	if (ts) {
 		// The public plugin types still describe legacy configs; flat/recommended is a documented
 		// runtime export and contains only syntax-based rules, never projectService or a TS program.
@@ -207,6 +211,11 @@ export function defineEslint<const Rules extends DefineEslintRules = DefineEslin
 				'unused-imports/no-unused-vars': ['error', unusedVarsOptions],
 			},
 		})
+	else {
+		// The recommended configs enable these rules without options; the one of `.meeko` already has them.
+		if (javascript) config.push({ files: javascriptFiles, name: 'meeko/unused-javascript', rules: { 'no-unused-vars': ['error', unusedVarsOptions] } })
+		if (ts) config.push({ files: typeScriptFiles, name: 'meeko/unused-typescript', rules: { '@typescript-eslint/no-unused-vars': ['error', unusedVarsOptions] } })
+	}
 	const core: Linter.RulesRecord = {}
 	const tsRules: Linter.RulesRecord = {}
 	const meekoRules: Linter.RulesRecord = {}

@@ -1,5 +1,11 @@
 # Cambios de ESLint para Meeko
 
+## 2.0.2 — 2026-12-27
+
+- `unused-imports/no-unused-vars` deja de marcar los nombres de los parámetros en los tipos de función, los métodos abstractos o de interfaz y las sobrecargas. La 2.0.1 publicada usaba la regla básica de ESLint en vez de la de `typescript-eslint` ([meeko#955](https://github.com/meekojs/meeko/issues/955)).
+- Con `unusedImports: false`, `no-unused-vars` y `@typescript-eslint/no-unused-vars` aceptan también los nombres que empiezan por `_` y las propiedades separadas con `...rest`, sin repetir las opciones en `rules`.
+- `no-undef` conoce `__dirname` y `__filename` en los archivos `.cjs`.
+
 ## 2.0.1 — 2026-12-24
 
 - ESLint vuelve a cargar en los proyectos con TypeScript 7 instalados con Bun o npm, que fallaban con `Cannot read properties of undefined (reading 'Intrinsic')`. `typescript-eslint`, Perfectionist y `unused-imports` van ahora dentro del paquete y usan siempre su TypeScript 6; sus licencias están en `dist/THIRD_PARTY_LICENSES.md` ([meeko#848](https://github.com/meekojs/meeko/issues/848)).
