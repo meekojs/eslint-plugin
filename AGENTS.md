@@ -2,7 +2,7 @@
 
 ## Estructura
 
-Repositorio de un solo paquete, `@meekojs/eslint-plugin` (reglas y parser de ESLint para componentes `.meeko`), que antes vivía en el monorepo de Meeko. Sin workspace: un único `pnpm-lock.yaml`.
+Repositorio de un solo paquete, `@meekojs/eslint-plugin` (reglas y parser de ESLint para componentes `.meeko`), que antes vivía en el monorepo de Meeko. Sin workspace: un único `bun.lock`.
 
 - `src/`: parser, `defineEslint`, plugin y reglas (`src/rules/`). El análisis de `.meeko` viene de `@meekojs/meeko/eslint`.
 - `docs/rules/`: una página por regla. `tests/`: pruebas `node:test` (`*.test.mjs`) y `tests/fixtures/`.
@@ -10,12 +10,12 @@ Repositorio de un solo paquete, `@meekojs/eslint-plugin` (reglas y parser de ESL
 
 ## Comandos
 
-Requiere Node.js 24+ y pnpm 12.14.0.
+Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye y ejecuta las pruebas; ESLint, Prettier y `tsc6` usan Node.js.
 
-- `pnpm install`, `pnpm build` (tsdown, `dist/`), `pnpm check` (tipos con `tsc6`), `pnpm lint`, `pnpm format:check`.
-- `pnpm test` construye y ejecuta `node --test tests/*.test.mjs`; una sola prueba: `node --test tests/<archivo>.test.mjs` (necesita `dist/`).
+- `bun install`, `bun run build` (tsdown, `dist/`), `bun run check` (tipos con `tsc6`), `bun run lint`, `bun run format:check`. Con `run`: `bun build` y `bun test` son órdenes propias de Bun, no los scripts.
+- `bun run test` construye y ejecuta `tests/*.test.mjs`; `bun run test:unit`, sin construir. Una sola prueba: `bun test tests/<archivo>.test.mjs --timeout 240000` (sin él, Bun corta cada prueba a los 5 s). Se escriben con `node:test` y también pasan con `node --test`, que es como las ejecuta el job `core-main`.
 - `node scripts/check-install.mjs` instala el paquete con npm y Bun junto a TypeScript 7 y ejecuta ESLint (usa la red y reconstruye `dist/`: no lo lances a la vez que las pruebas).
-- El lint usa el `dist/` de este mismo paquete: construye antes de `pnpm lint`.
+- El lint usa el `dist/` de este mismo paquete: construye antes de `bun run lint`.
 
 ## Estilo
 
@@ -24,6 +24,8 @@ TypeScript con identificadores en inglés y JSDoc público en español. Prettier
 ## Dependencias
 
 Versiones fijas o rangos en `package.json` (sin catálogo). `typescript-eslint`, Perfectionist y `unused-imports` son devDependencies a propósito: se empaquetan en `dist/` para que no carguen el TypeScript del proyecto. Lo que quede en `dependencies` no se empaqueta. `@meekojs/meeko` es peer (`>=1.17 <3`) y devDependency para las pruebas. Al cambiar la API de parseo del núcleo, coordina la versión mínima del peer.
+
+Los avisos de Dependabot no leen `bun.lock`: `audit.yml` ejecuta cada día `bun audit` y falla con una vulnerabilidad alta o crítica.
 
 ## Pruebas
 

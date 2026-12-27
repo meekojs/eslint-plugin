@@ -3,7 +3,6 @@
 *.tsbuildinfo
 dist/
 node_modules/
-.pnpm-store/
 
 # Agent worktrees and local tooling state
 /.claude/worktrees/

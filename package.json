@@ -37,14 +37,15 @@
 		"CHANGELOG.md"
 	],
 	"scripts": {
-		"build": "pnpm run types:generate && tsdown -c tsdown.config.ts",
-		"check": "pnpm run types:generate && tsc6 -p tsconfig.json --noEmit",
+		"build": "bun run types:generate && tsdown -c tsdown.config.ts",
+		"check": "bun run types:generate && tsc6 -p tsconfig.json --noEmit",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"lint": "eslint .",
-		"prepack": "pnpm run build",
-		"test": "pnpm run build && node --test tests/*.test.mjs",
-		"types:generate": "node scripts/generate-rule-types.mjs"
+		"prepack": "bun run build",
+		"test": "bun run build && bun run test:unit",
+		"test:unit": "bun test --parallel --timeout 240000",
+		"types:generate": "bun scripts/generate-rule-types.mjs"
 	},
 	"dependencies": {
 		"@eslint/js": "10.0.1",
@@ -69,7 +70,7 @@
 		"@meekojs/meeko": ">=1.17 <3",
 		"eslint": "^10.0.0"
 	},
-	"packageManager": "pnpm@12.14.0",
+	"packageManager": "bun@1.5.0",
 	"engines": {
 		"node": ">=24"
 	},

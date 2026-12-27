@@ -1,4 +1,4 @@
-// The build of this very package (`pnpm build`), as the monorepo did: the rules lint their own sources.
+// The build of this very package (`bun run build`), as the monorepo did: the rules lint their own sources.
 import { defineEslint } from './dist/index.js'
 
 export default defineEslint(
@@ -7,7 +7,7 @@ export default defineEslint(
 			// Sanitizers and parsers match control characters on purpose.
 			'no-control-regex': 'off',
 		},
-		ignores: ['.claude/**', '.codex/**', '.worktrees/**', '.serena/**', '.pnpm-store/**', 'tests/fixtures/**'],
+		ignores: ['.claude/**', '.codex/**', '.worktrees/**', '.serena/**', 'tests/fixtures/**'],
 	},
 	{
 		name: 'meeko-eslint-plugin/source-imports',

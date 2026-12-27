@@ -74,7 +74,7 @@ export function generatedTypes() {
 		return `  ${JSON.stringify(`@typescript-eslint/${name}`)}: Linter.RuleEntry<${options}>;`
 	})
 	return [
-		'// Generated from @typescript-eslint/eslint-plugin 8.72.1 public meta.schema. Run pnpm types:generate.',
+		'// Generated from @typescript-eslint/eslint-plugin 8.72.1 public meta.schema. Run `bun run types:generate`.',
 		'// Types express schema shapes, not numeric bounds, regexp patterns or semantic combinations.',
 		`// Schemas with a permissive fallback: ${[...fallbacks].sort().join(', ') || 'none'}.`,
 		'import type { Linter } from "eslint";',
