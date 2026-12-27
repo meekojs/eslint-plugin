@@ -171,3 +171,8 @@ test('parse errors keep their location when the TypeScript error exposes a read-
 	assert.ok(message.column > 1)
 	assert.doesNotMatch(message.message, /only a getter/)
 })
+
+test('a script that ends in a parenthesized object is not read as the parameters of a function', () => {
+	const endings = ["(key: string) => ({ x: 'a', y: key })", '(key: string) => ({ x: key })', '(key: string) => ({ x: key }) // note', "({ x: 'a' })"]
+	for (const ending of endings) assert.deepEqual(lint(`<script lang="ts">\n\tconst pair = ${ending}\n</script>\n\n<template>\n\t<p>{pair}</p>\n</template>\n`), [], ending)
+})

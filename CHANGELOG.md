@@ -1,5 +1,9 @@
 # Cambios de ESLint para Meeko
 
+## Sin publicar
+
+- Un `<script>` sin punto y coma que termina en un objeto entre paréntesis, como `const pair = (key: string) => ({ x: key })`, ya no da «Parsing error» ([#7](https://github.com/meekojs/eslint-plugin/issues/7)).
+
 ## 2.0.2 — 2026-12-27
 
 - `unused-imports/no-unused-vars` deja de marcar los nombres de los parámetros en los tipos de función, los métodos abstractos o de interfaz y las sobrecargas. La 2.0.1 publicada usaba la regla básica de ESLint en vez de la de `typescript-eslint` ([meeko#955](https://github.com/meekojs/meeko/issues/955)).
