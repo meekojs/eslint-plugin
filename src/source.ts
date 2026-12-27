@@ -33,7 +33,8 @@ export class Source {
 		if (document.server) this.server(document.server)
 		this.generic(document.script)
 		this.copy(document.script.contentStart, document.script.contentEnd)
-		this.synthetic('\n{\n', document.template.start)
+		// Without `;`, a script that ends in `({ … })` would read as the parameters of a function whose body is this block.
+		this.synthetic('\n;{\n', document.template.start)
 		this.node(this.template)
 		this.synthetic('\n}\n', document.template.end)
 	}
