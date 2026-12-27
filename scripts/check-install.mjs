@@ -1,5 +1,5 @@
 // Installs the packed plugin the way a project does, with npm and Bun and TypeScript 7 at the root, and runs ESLint there.
-// Both hoist packages, unlike pnpm: only a real install shows a dependency that loads the TypeScript of the project.
+// Both hoist packages, unlike the isolated install of this repository: only a real install shows a dependency that loads the TypeScript of the project.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -44,7 +44,7 @@ try {
 	let tarball = process.argv[2] && resolve(process.argv[2])
 	if (!tarball) {
 		tarball = join(root, 'plugin.tgz')
-		await run('pnpm', ['pack', '--out', tarball])
+		await run('bun', ['pm', 'pack', '--filename', tarball])
 	}
 	await Promise.all(Object.keys(installers).map((name) => checkInstall(name, tarball, versions, root)))
 } finally {
