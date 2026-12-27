@@ -1,6 +1,6 @@
 # Cambios de ESLint para Meeko
 
-## Sin publicar
+## 2.0.3 — 2026-12-27
 
 - Un `<script>` sin punto y coma que termina en un objeto entre paréntesis, como `const pair = (key: string) => ({ x: key })`, ya no da «Parsing error» ([#7](https://github.com/meekojs/eslint-plugin/issues/7)).
 
