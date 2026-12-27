@@ -127,7 +127,11 @@ test('type imports are separate, prefer-const allows a read before the assignmen
 test('JavaScript that runs in Node sees its globals, and browser JavaScript does not', () => {
 	const source = 'process.exit(Buffer.byteLength(""))\n'
 	for (const filename of ['scripts/build.js', 'tests/app.js', 'tool.mjs', 'eslint.config.js']) assert.deepEqual(messages(source, filename), [], filename)
-	assert.deepEqual(messages('module.exports = require("x")\n', 'tool.cjs'), [])
+	assert.deepEqual(messages('module.exports = require("x")(__dirname, __filename)\n', 'tool.cjs'), [])
+	assert.deepEqual(
+		messages('console.log(__dirname)\n', 'tool.mjs').map(({ ruleId }) => ruleId),
+		['no-undef'],
+	)
 	assert.deepEqual(
 		messages(source, 'public/app.js').map(({ ruleId }) => ruleId),
 		['no-undef', 'no-undef'],

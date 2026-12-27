@@ -49,5 +49,10 @@ const names = [
 
 export const nodeGlobals: Linter.Globals = Object.fromEntries(names.map((name) => [name, 'readonly']))
 
+/** What ESLint leaves out of the CommonJS names: `require`, `module` and `exports` are already known in a .cjs file. */
+export const commonjsGlobals: Linter.Globals = { __dirname: 'readonly', __filename: 'readonly' }
+
+export const commonjsFiles = ['**/*.cjs']
+
 /** JavaScript that runs in Node rather than in the browser. */
 export const nodeFiles = ['**/*.{cjs,mjs}', '**/{scripts,tests}/**/*.js', '**/*.config.js']
