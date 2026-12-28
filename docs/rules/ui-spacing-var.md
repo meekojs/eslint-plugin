@@ -1,5 +1,7 @@
 # meeko/ui-spacing-var
 
+> Es para `@meekojs/ui` 4 y anteriores: la 5.0 no usa Tailwind y define `--spacing` en el navegador, así que `var(--spacing)` es correcto y `--ui-space-*` no existe. Al actualizar, quítala de la configuración.
+
 Avisa de `var(--spacing)` en las clases y los estilos de una aplicación que usa [`@meekojs/ui`](../../../ui/README.md). El tema de UI declara `--spacing` con `@theme inline reference` (`packages/ui/src/app/styles/theme.css`): sirve para que `p-4` o `gap-1.5` se escriban sobre la rejilla de `--ui-space-*`, pero no emite la variable. Una clase arbitraria como `[--x:calc(var(--spacing)*12)]` compila, pasa las pruebas de SSR y se pinta sin valor, y el fallo sólo se ve en el navegador.
 
 La regla lee, en archivos `.ts`, `.js` y `.meeko`, los literales de texto y las plantillas de texto, y en las plantillas `.meeko` cada atributo completo (`class`, `bind:class`, `bind:ui`, `style`…). Reconoce `var(--spacing)` y `var(--spacing, respaldo)`; no lee comentarios ni el bloque `<style>` de un componente.

@@ -1,8 +1,8 @@
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 
-/** Dónde declara `@meekojs/ui` sus colores de Tailwind, relativo a la raíz del paquete. */
+/** Dónde declara `@meekojs/ui` sus colores de Tailwind, relativo a la raíz del paquete. Desde la 5.0 no usa Tailwind y no la tiene. */
 const uiThemeFile = 'src/app/styles/theme.css'
 
 const declaration = /--color-([\w-]+)\s*:/gu
@@ -24,11 +24,12 @@ function readColors(file: string): string[] {
 	return names
 }
 
-/** La hoja de colores de la copia de `@meekojs/ui` que ve `cwd`, o `undefined` si el proyecto no la tiene instalada. */
+/** La hoja de colores de la copia de `@meekojs/ui` que ve `cwd`, o `undefined` si no está instalada o su versión no trae la hoja. */
 function installedUiTheme(cwd: string): string | undefined {
 	try {
 		const manifest = createRequire(join(cwd, 'package.json')).resolve('@meekojs/ui/package.json')
-		return join(dirname(manifest), uiThemeFile)
+		const theme = join(dirname(manifest), uiThemeFile)
+		return existsSync(theme) ? theme : undefined
 	} catch {
 		return undefined
 	}
