@@ -143,6 +143,20 @@ test('the theme of the installed @meekojs/ui is the source of the colors, so a n
 	}
 })
 
+test('an installed @meekojs/ui without theme.css, as from 5.0, is no source of colors, and themeFiles still are', () => {
+	const cwd = mkdtempSync(join(tmpdir(), 'meeko-ui-theme-'))
+	try {
+		const ui = join(cwd, 'node_modules', '@meekojs', 'ui')
+		mkdirSync(ui, { recursive: true })
+		writeFileSync(join(ui, 'package.json'), JSON.stringify({ exports: { './package.json': './package.json' }, name: '@meekojs/ui', version: '5.0.0' }))
+		const lint = (options) => new Linter({ cwd }).verify("export const a = 'text-ui-success'", config(options), { filename: join(cwd, 'theme.ts') })
+		assert.deepEqual(lint([]), [])
+		assert.equal(lint([theme]).length, 1)
+	} finally {
+		rmSync(cwd, { force: true, recursive: true })
+	}
+})
+
 test('a theme file that cannot be read fails loudly instead of silently turning the rule off', () => {
 	const cwd = mkdtempSync(join(tmpdir(), 'meeko-ui-theme-'))
 	try {

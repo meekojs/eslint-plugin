@@ -12,7 +12,7 @@ Todo lo demás (`text-sm`, `bg-red-500`, `border-2`, `bg-white`, valores arbitra
 
 ## De dónde salen los colores
 
-De la hoja de tema de la copia de `@meekojs/ui` que el proyecto tiene instalada (`src/app/styles/theme.css`, resuelta desde la raíz del lint), no de una lista del plugin: un color nuevo de `@meekojs/ui` es válido en cuanto se actualiza el paquete. Si el proyecto declara colores propios en su `@theme`, indica su hoja en `themeFiles`. Sin `@meekojs/ui` instalado y sin `themeFiles` no hay con qué comparar y la regla no avisa de nada.
+De la hoja de tema de la copia de `@meekojs/ui` que el proyecto tiene instalada (`src/app/styles/theme.css`, resuelta desde la raíz del lint), no de una lista del plugin: un color nuevo de `@meekojs/ui` es válido en cuanto se actualiza el paquete. Si el proyecto declara colores propios en su `@theme`, indica su hoja en `themeFiles`. `@meekojs/ui` 5.0 dejó de usar Tailwind y no trae esa hoja, así que no aporta colores. Sin una versión anterior instalada y sin `themeFiles` no hay con qué comparar y la regla no avisa de nada.
 
 ## Qué escribir en su lugar
 

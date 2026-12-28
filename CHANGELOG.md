@@ -1,5 +1,10 @@
 # Cambios de ESLint para Meeko
 
+## 2.0.4 — 2026-12-28
+
+- ESLint vuelve a arrancar con `@meekojs/ui` 5.0, que no usa Tailwind y ya no trae `theme.css`: `meeko/no-unknown-theme-color` se caía con «no se puede leer el archivo de tema». Una hoja de `themeFiles` que no existe sigue siendo un error ([meeko#1107](https://github.com/meekojs/meeko/issues/1107)).
+- `meeko/ui-color-tokens` y `meeko/ui-spacing-var` son para `@meekojs/ui` 4 y anteriores: su página lo dice.
+
 ## 2.0.3 — 2026-12-27
 
 - Un `<script>` sin punto y coma que termina en un objeto entre paréntesis, como `const pair = (key: string) => ({ x: key })`, ya no da «Parsing error» ([#7](https://github.com/meekojs/eslint-plugin/issues/7)).
