@@ -9,8 +9,8 @@ type Owner = number | TSESTree.Node
 
 /** Convención abierta `useX`: no depende de un catálogo de API del framework. */
 const isComposable = (name: string): boolean => /^use[A-Z0-9_]/.test(name)
-/** Composables de datos cuyo `await` de nivel superior resuelve el render del framework. */
-const dataComposables = new Set(['useApi', 'useRpcQuery'])
+/** Composables cuyo `await` de nivel superior deja el resto del setup para el navegador, ya montado. */
+const browserComposables = new Set(['useElementRef', 'useSocket', 'useSocketChannel', 'useSocketClient'])
 const isFunction = (node: TSESTree.Node): node is FunctionNode => ['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression'].includes(node.type)
 
 function propertyName(node: TSESTree.Node): string | undefined {
@@ -91,9 +91,13 @@ export default ESLintUtils.RuleCreator((name) => `https://github.com/meekojs/esl
 		return {
 			'AwaitExpression, ReturnStatement'(node: TSESTree.AwaitExpression | TSESTree.ReturnStatement) {
 				const { fn, owner } = scopeOf(node)
-				// En la raíz de un .meeko, `await useApi()`/`await useRpcQuery()` no corta el setup: el render del
-				// framework lo repite con los datos y el resto del script sigue corriendo de forma síncrona.
-				if (services.isMeeko && !fn && node.type === 'AwaitExpression' && node.argument.type === 'CallExpression' && dataComposables.has(calleeName(node.argument.callee) ?? '')) return
+				// En la raíz de un .meeko, el `await` de datos (`useApi`, `useRpcQuery` o un composable propio que
+				// devuelve su recurso) no corta el setup: el render del framework lo repite con los datos y el resto
+				// del script sigue corriendo de forma síncrona.
+				if (services.isMeeko && !fn && node.type === 'AwaitExpression' && node.argument.type === 'CallExpression') {
+					const name = calleeName(node.argument.callee)
+					if (name && !browserComposables.has(name)) return
+				}
 				boundaries.push({ node, owner })
 			},
 			CallExpression(node) {

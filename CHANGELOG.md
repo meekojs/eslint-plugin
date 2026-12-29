@@ -1,5 +1,9 @@
 # Cambios de ESLint para Meeko
 
+## Sin publicar
+
+- `meeko/rules-of-composables` admite composables después de `await useAccess()`, un composable propio que devuelve el recurso de `useApi` o `useRpcQuery` y que Meeko 2.16 deja esperar ([meeko#1197](https://github.com/meekojs/meeko/issues/1197)).
+
 ## 2.0.4 — 2026-12-28
 
 - ESLint vuelve a arrancar con `@meekojs/ui` 5.0, que no usa Tailwind y ya no trae `theme.css`: `meeko/no-unknown-theme-color` se caía con «no se puede leer el archivo de tema». Una hoja de `themeFiles` que no existe sigue siendo un error ([meeko#1107](https://github.com/meekojs/meeko/issues/1107)).
